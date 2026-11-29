@@ -117,7 +117,7 @@ function updatePinDots() {
       dot.style.backgroundColor = '#111111';
       dot.style.transform = 'scale(1)';
     } else {
-      dot.style.backgroundColor = '#ffffff99';
+      dot.style.backgroundColor = '#cbd5e1';
       dot.style.transform = 'scale(1)';
     }
   });
