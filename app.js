@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function updatePinDots() {
   const val = document.getElementById('loginPin').value || '';
+  syncPlate419();
   const countLabel = document.getElementById('pinCountLabel');
   if (countLabel) countLabel.innerText = `${val.length} / 4 หลัก`;
 
@@ -1192,45 +1193,21 @@ function showSuccessScreen(name, code) {
   switchScreen('success');
 }
 
-function renderAssetListScreen() {
-  const q = (document.getElementById('listSearchInput')?.value || '').toLowerCase();
-  const wrap = document.getElementById('assetListCards');
-  if (!wrap) return;
-
-  const items = allAssets.filter(a => a.status !== 'จำหน่าย' && `${a.assetCode} ${a.assetName}`.toLowerCase().includes(q)).slice(0, 80);
-  wrap.innerHTML = items.map(a => {
-    const state = getAssetAuditStatus(a.assetCode, a.status);
-    return `
-      <div onclick="openInspectScreen('${a.assetCode}')" class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 cursor-pointer hover:border-blue-400">
-        <div class="min-w-0">
-          <div class="text-xs font-semibold text-slate-900 truncate">${a.assetName}</div>
-          <div class="text-[11px] text-slate-500 font-mono">${a.assetCode}</div>
-        </div>
-        <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${state.color}">
-          ${state.label}
-        </span>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderHistoryScreen() {
-  const wrap = document.getElementById('historyCards');
-  if (!wrap) return;
-  const logs = Object.values(auditedMap).reverse();
-  if (logs.length === 0) {
-    wrap.innerHTML = `<div class="bg-white rounded-xl p-4 text-xs text-slate-400 text-center">ยังไม่มีประวัติการตรวจในปีนี้</div>`;
-    return;
-  }
-  wrap.innerHTML = logs.map(l => `
-    <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div class="text-xs font-semibold text-slate-900 truncate">${l.assetName}</div>
-        <div class="text-[11px] text-slate-500 font-mono">${l.assetCode} • ${l.auditDate || ''}</div>
-      </div>
-      <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${getAssetAuditStatus(l.assetCode).color} flex-shrink-0">${getAssetAuditStatus(l.assetCode).label}</span>
-    </div>
-  `).join('');
+function renderAssetListScreen(){renderRecords419('list');}
+function renderHistoryScreen(){renderRecords419('history');}
+function reset419(k){for(const id of [k+'Status419',k+'Location419',k==='list'?'listSearchInput':'historySearch419'])document.getElementById(id).value='';renderRecords419(k);}
+function renderRecords419(k){
+ const history=k==='history', el=id=>document.getElementById(id), wrap=el(history?'historyCards':'assetListCards');if(!wrap)return;
+ const rows=history?Object.values(auditedMap).slice().sort((a,b)=>new Date(b.auditDate)-new Date(a.auditDate)):allAssets.filter(a=>a.status!=='จำหน่าย');
+ const loc=el(k+'Location419'), old=loc.value;const locations=[...new Set(rows.map(a=>String(a.location||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+ loc.replaceChildren(new Option('ทุกตำแหน่ง',''),...locations.map(x=>new Option(x,x)));if(locations.includes(old))loc.value=old;
+ const status=el(k+'Status419'), group=a=>auditGroup(a), q=el(history?'historySearch419':'listSearchInput').value.trim().toLowerCase();
+ const cards=history?[['','ตรวจแล้ว','clipboard-check','#2563eb','#eff6ff'],['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2']]:[['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2'],['pending','รอตรวจ','clock','#475569','#e2e8f0']];
+ const summary=el(k+'Summary419');summary.replaceChildren();for(const [key,label,icon,color,bg] of cards){const btn=document.createElement('button');btn.type='button';btn.style.color=color;btn.style.background=bg;btn.setAttribute('aria-pressed',String(status.value===key));btn.innerHTML=`<i class="bi bi-${icon}"></i><strong>${rows.filter(a=>!key||group(a)===key).length}</strong><span>${label}</span>`;btn.onclick=()=>{status.value=status.value===key?'':key;renderRecords419(k)};summary.append(btn);}
+ const filtered=rows.filter(a=>(!status.value||group(a)===status.value)&&(!loc.value||String(a.location||'').trim()===loc.value)&&`${a.assetCode} ${a.assetName}`.toLowerCase().includes(q));
+ el(k+'Count419').textContent=`แสดง ${filtered.length} จาก ${rows.length} รายการ`;
+ wrap.replaceChildren();if(!filtered.length){wrap.textContent='ไม่พบรายการตามเงื่อนไข';return;}
+ for(const a of filtered){const state=getAssetAuditStatus(a.assetCode,history?'':a.status),card=document.createElement(history?'div':'button');if(!history){card.type='button';card.onclick=()=>openInspectScreen(a.assetCode);}card.className='w-full text-left bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2';const d=new Date(a.auditDate);const date=history&&a.auditDate&&!isNaN(d)?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(d):'';card.innerHTML=`<div class="min-w-0"><div class="text-sm font-semibold text-slate-900 break-words">${escape44(a.assetName)}</div><div class="text-xs text-slate-500 break-words">${escape44(a.assetCode)}</div>${a.location?`<div class="text-xs text-slate-500">${escape44(a.location)}</div>`:''}${date?`<div class="text-xs text-slate-500">${escape44(date)} น.</div>`:''}</div><span class="text-[10px] font-semibold px-2 py-1 rounded-full flex-shrink-0 ${state.color}">${state.label}</span>`;wrap.append(card);}
 }
 
 function renderAdminTable() {
@@ -1518,3 +1495,6 @@ function feedback416(icon,title,text){Swal.fire({icon,title,text,toast:true,posi
 async function submitAuditForm(e){e.preventDefault();if(saving416)return;saving416=true;updateAuditSubmit();try{await submitAuditOriginal416(e);}catch(err){Swal.fire('Connection Lost','ไม่สามารถยืนยันผลการบันทึกได้ กรุณาตรวจสอบประวัติก่อนลองใหม่','error');}finally{saving416=false;updateAuditSubmit();}}
 function remember416(){try{const u=localStorage.getItem('asset_remember_username');if(u){document.getElementById('loginUsername').value=u;document.getElementById('rememberUser').checked=true;}}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',remember416);else remember416();
+
+function syncPlate419(){const p=document.getElementById('plateUsername419');if(p)p.textContent=document.getElementById('loginUsername').value.trim()||'USERNAME';}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('loginUsername').addEventListener('input',syncPlate419);syncPlate419();});
