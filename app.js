@@ -113,10 +113,10 @@ function updatePinDots() {
   const dots = document.querySelectorAll('#pinDotsDisplay .pin-dot');
   dots.forEach((dot, idx) => {
     if (idx < val.length) {
-      dot.style.backgroundColor = '#2563eb';
-      dot.style.transform = 'scale(1.15)';
+      dot.style.backgroundColor = '#111111';
+      dot.style.transform = 'scale(1)';
     } else {
-      dot.style.backgroundColor = '#cbd5e1';
+      dot.style.backgroundColor = '#ffffff99';
       dot.style.transform = 'scale(1)';
     }
   });
