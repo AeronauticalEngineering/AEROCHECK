@@ -29,29 +29,29 @@
     }
   .loader44{width:24px;height:24px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:spin44 .7s linear infinite}@keyframes spin44{to{transform:rotate(360deg)}} [data-audit-filter][aria-pressed=true]{outline:2px solid #2563eb;outline-offset:1px} #adminTableBody td:nth-child(4) span{display:inline-block;white-space:nowrap} #screen-admin table{min-width:640px}
   </style>
-<style>.md-panel{background:white;border:1px solid #e2e8f0;border-radius:24px;padding:16px;display:grid;gap:14px}.md-tab{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #d1d5db;border-radius:14px;background:#f1f1f1;padding:14px 10px;font-weight:600;min-width:0}.md-tab i{font-size:20px;color:#64748b}.md-tab[aria-pressed=true]{background:#eff6ff;border-color:#2563eb}.md-tab[aria-pressed=true] i{color:#2563eb}.md-stat{display:grid;gap:8px;text-align:center;border:1px solid #e5e7eb;border-radius:14px;padding:12px 4px}.md-stat strong{font-size:24px}.md-stat span{font-size:12px;color:#64748b}.md-item{display:flex;align-items:center;gap:12px;border:1px solid #e5e7eb;border-radius:16px;padding:16px 12px}.md-edit{border:1px solid #d1d5db;border-radius:999px;padding:5px 10px;white-space:nowrap;color:#475569;font-size:13px}</style></head>
+<style>.md-panel{background:white;border:1px solid #e2e8f0;border-radius:24px;padding:16px;display:grid;gap:14px}.md-tab{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #d1d5db;border-radius:14px;background:#f1f1f1;padding:14px 10px;font-weight:600;min-width:0}.md-tab i{font-size:20px;color:#64748b}.md-tab[aria-pressed=true]{background:#eff6ff;border-color:#2563eb}.md-tab[aria-pressed=true] i{color:#2563eb}.md-stat{display:grid;gap:8px;text-align:center;border:1px solid #e5e7eb;border-radius:14px;padding:12px 4px}.md-stat strong{font-size:24px}.md-stat span{font-size:12px;color:#64748b}.md-item{display:flex;align-items:center;gap:12px;border:1px solid #e5e7eb;border-radius:16px;padding:16px 12px}.md-edit{border:1px solid #d1d5db;border-radius:999px;padding:5px 10px;white-space:nowrap;color:#475569;font-size:13px}</style><style>body{background:#F3F6FA;font-family:Anuphan, sans-serif}#loginModal>div{padding:20px;box-shadow:0 2px 8px #0f172a0a}#pinDotsDisplay{border:0;background:none;gap:22px;padding:12px}#pinDotsDisplay .pin-dot{outline:1px solid #cbd5e1;outline-offset:9px;margin:8px}#pinKeypad button{min-height:48px}#loginSubmit{min-height:50px}#screen-home-user [data-audit-filter]{padding:8px;text-align:center;box-shadow:none;border:0}#screen-home-user [data-audit-filter]>div:first-child{flex-direction:column-reverse;gap:4px}#screen-home-user [data-audit-filter]>div:first-child span{background:transparent}#screen-home-user :has(>[data-audit-filter]){grid-template-columns:repeat(4,minmax(0,1fr));background:white;border-radius:16px;padding:8px;gap:2px}#screen-inspect .status-choice{min-height:64px}#screen-inspect #btnStatusNormal{background:#ecfdf5;color:#059669}#screen-inspect #btnStatusDamaged{background:#fff7ed;color:#ea580c}#screen-inspect #btnStatusLost{background:#fef2f2;color:#dc2626}#auditForm input[type=radio]{width:20px;height:20px;accent-color:#2563eb}#auditForm button[type=submit]:first-child{background:#059669}#auditForm button:disabled{opacity:.45} .skeleton416{height:12px;border-radius:8px;background:linear-gradient(90deg,#e2e8f0,#f8fafc,#e2e8f0);background-size:200% 100%;animation:sk416 1.2s infinite}@keyframes sk416{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skeleton416{animation:none}}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap"></head>
 <body class="text-slate-800">
 
   <!-- หน้า Login แบบพื้นหลังทึบเต็มจอ + กด PIN 4 หลักจากแป้นตัวเลขเท่านั้น -->
-  <div id="loginModal" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50 p-4 no-print overflow-y-auto">
+  <div id="loginModal" class="fixed inset-0 bg-[#F3F6FA] flex items-center justify-center z-50 p-4 no-print overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 my-auto">
       <div class="text-center mb-4">
         <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-2">
           <i class="bi bi-qr-code-scan text-3xl"></i>
         </div>
         <h2 class="font-bold text-lg text-slate-900">Asset Check</h2>
-        <p class="text-xs text-slate-500 mt-0.5">ระบุชื่อผู้ใช้และกดรหัส PIN 4 หลัก (เข้าสู่ระบบอัตโนมัติเมื่อครบ 4 หลัก)</p>
+        <p class="text-xs text-slate-500 mt-0.5">ระบบตรวจสอบครุภัณฑ์ประจำปี</p>
       </div>
-      <button type="button" onclick="openGuide412()" class="w-full mb-3 border rounded-xl p-2 text-blue-700 text-sm"><i class="bi bi-question-circle"></i> คำแนะนำการใช้งาน</button><form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)" class="space-y-3">
+      <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
-          <input type="text" id="loginUsername" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required placeholder="ระบุชื่อผู้ใช้"
+          <input type="text" id="loginUsername" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required placeholder="ระบุชื่อผู้ใช้"
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-blue-600">
         </div>
 
         <div>
           <div class="flex justify-between items-center mb-1.5">
-            <label class="text-xs font-medium text-slate-600">รหัส PIN 4 หลัก (กดจากแป้นตัวเลขเท่านั้น)</label>
+            <label class="text-xs font-medium text-slate-600">รหัส PIN</label>
             <span id="pinCountLabel" class="text-xs font-bold text-blue-600">0 / 4 หลัก</span>
           </div>
           <input type="hidden" id="loginPin">
@@ -78,11 +78,11 @@
           <button type="button" onclick="backspacePin()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl text-base transition"><i class="bi bi-backspace"></i></button>
         </div>
 
-        <p id="loginMessage" role="status" class="text-xs text-red-600 empty:hidden"></p>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="rememberUser"> จดจำชื่อผู้ใช้งาน</label><p id="loginMessage" role="status" class="text-xs text-red-600 empty:hidden"></p>
         <button id="loginSubmit" type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow transition mt-2">
           เข้าสู่ระบบ
         </button>
-      </form>
+      </form><button type="button" onclick="openGuide412()" class="w-full mb-3 border rounded-xl p-2 text-blue-700 text-sm"><i class="bi bi-question-circle"></i> คำแนะนำการใช้งาน</button><p class="text-center text-xs text-slate-500">Asset Check</p>
     </div>
   </div>
 
@@ -122,7 +122,7 @@
       <div class="relative">
         <i class="bi bi-search text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
         <input type="text" id="homeSearchInput" onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchAssetManual(this.value); }"
-          placeholder="พิมพ์รหัสครุภัณฑ์เพื่อค้นหา..."
+          placeholder="ค้นหารหัสหรือชื่อครุภัณฑ์..."
           class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-20 py-2.5 text-sm shadow-sm focus:outline-none focus:border-blue-600">
         <button type="button" onclick="searchAssetManual(document.getElementById('homeSearchInput').value)"
           class="text-xs font-semibold text-blue-600 hover:text-blue-800 absolute right-3 top-1/2 -translate-y-1/2">
@@ -159,7 +159,7 @@
           <div class="text-xs text-slate-500">รอตรวจ</div>
         </button>
       </div>
-    <div id="dashboardResults" class="hidden space-y-3"><h3 id="dashboardTitle" class="font-bold"></h3><input id="dashboardSearch" oninput="dashboardLimit=30;renderDashboardFilter()" placeholder="ค้นหาในรายการที่เลือก" class="w-full border rounded-xl p-3 text-sm"><div id="dashboardItems" class="space-y-2" onclick="const b=event.target.closest('[data-code]');if(b)openInspectScreen(b.dataset.code)"></div><button id="dashboardMore" type="button" onclick="dashboardLimit+=30;renderDashboardFilter()" class="w-full p-3 text-blue-600 font-semibold">แสดงเพิ่มเติม</button></div>
+    <div class="bg-white rounded-2xl p-4"><div class="flex justify-between"><b>รายการตรวจล่าสุด</b><button onclick="switchScreen('history')" class="text-blue-600">ดูทั้งหมด</button></div><div id="recent416" class="mt-2 text-sm"></div><div id="mine416" class="text-sm text-slate-500 mt-2"></div></div><div id="dashboardResults" class="hidden space-y-3"><h3 id="dashboardTitle" class="font-bold"></h3><input id="dashboardSearch" oninput="dashboardLimit=30;renderDashboardFilter()" placeholder="ค้นหาในรายการที่เลือก" class="w-full border rounded-xl p-3 text-sm"><div id="dashboardItems" class="space-y-2" onclick="const b=event.target.closest('[data-code]');if(b)openInspectScreen(b.dataset.code)"></div><button id="dashboardMore" type="button" onclick="dashboardLimit+=30;renderDashboardFilter()" class="w-full p-3 text-blue-600 font-semibold">แสดงเพิ่มเติม</button></div>
     </section>
 
     <!-- 01B Admin — Management Dashboard -->
@@ -197,34 +197,7 @@
         </div>
       </div>
 
-      <!-- เมนูลัดแบบ Grid พร้อมไอคอน (8 เมนู) -->
-      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
-        <div class="text-xs font-bold text-slate-800">เมนูลัดบริหารจัดการ</div>
-        <div class="grid grid-cols-4 gap-2 text-center">
-          
-          <button type="button" onclick="switchScreen('admin')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 flex flex-col items-center gap-1 transition">
-            <i class="bi bi-box-seam-fill text-blue-600 text-lg"></i>
-            <span class="text-[10px] font-medium leading-tight">จัดการทะเบียน</span>
-          </button>
-          
-          
-          
-          <button type="button" onclick="openUserManagementModal()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 flex flex-col items-center gap-1 transition">
-            <i class="bi bi-people-fill text-blue-600 text-lg"></i>
-            <span class="text-[10px] font-medium leading-tight">จัดการผู้ใช้งาน</span>
-          </button>
-          <button type="button" onclick="openAuditCycleModal()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 flex flex-col items-center gap-1 transition">
-            <i class="bi bi-calendar-check-fill text-blue-600 text-lg"></i>
-            <span class="text-[10px] font-medium leading-tight">จัดการรอบตรวจ</span>
-          </button>
-          <button type="button" onclick="openMaster49()" class="p-2.5 rounded-xl bg-violet-50 text-violet-700 flex flex-col items-center gap-1"><i class="bi bi-database-fill text-lg"></i><span class="text-[10px] font-medium">จัดการข้อมูลพื้นฐาน</span></button><button type="button" onclick="exportReportCSV()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 flex flex-col items-center gap-1 transition">
-            <i class="bi bi-file-earmark-spreadsheet-fill text-emerald-600 text-lg"></i>
-            <span class="text-[10px] font-medium leading-tight">ออกรายงาน</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- รายการที่ต้องดำเนินการ -->
+<div class="bg-white rounded-2xl p-3 space-y-3"><h3 class="font-semibold">บริหารทะเบียนครุภัณฑ์</h3><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openAdminModal('add')" class="rounded-xl bg-blue-50 p-3 text-sm"><i class="bi bi-box-seam text-blue-600 text-xl block mb-1"></i>เพิ่มครุภัณฑ์</button><button type="button" onclick="switchScreen('admin')" class="rounded-xl bg-blue-50 p-3 text-sm"><i class="bi bi-boxes text-blue-600 text-xl block mb-1"></i>จัดการทะเบียน</button><button type="button" onclick="switchScreen('admin')" class="rounded-xl bg-blue-50 p-3 text-sm"><i class="bi bi-box-arrow-right text-blue-600 text-xl block mb-1"></i>จำหน่าย</button></div></div><div class="bg-white rounded-2xl p-3 space-y-3"><h3 class="font-semibold">บริหารการตรวจสอบ</h3><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openAuditCycleModal()" class="rounded-xl bg-emerald-50 p-3 text-sm"><i class="bi bi-calendar-check text-emerald-600 text-xl block mb-1"></i>รอบตรวจ</button><button type="button" onclick="switchScreen('list')" class="rounded-xl bg-emerald-50 p-3 text-sm"><i class="bi bi-graph-up text-emerald-600 text-xl block mb-1"></i>ติดตามผล</button><button type="button" onclick="exportReportCSV()" class="rounded-xl bg-emerald-50 p-3 text-sm"><i class="bi bi-file-earmark-spreadsheet text-emerald-600 text-xl block mb-1"></i>ออกรายงาน</button></div></div><div class="bg-white rounded-2xl p-3 space-y-3"><h3 class="font-semibold">ตั้งค่าระบบ</h3><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openUserManagementModal()" class="rounded-xl bg-violet-50 p-3 text-sm"><i class="bi bi-people text-violet-600 text-xl block mb-1"></i>ผู้ใช้งาน</button><button type="button" onclick="openMaster49()" class="rounded-xl bg-violet-50 p-3 text-sm"><i class="bi bi-database text-violet-600 text-xl block mb-1"></i>ข้อมูลพื้นฐาน</button><button type="button" onclick="switchScreen('history')" class="rounded-xl bg-violet-50 p-3 text-sm"><i class="bi bi-clock-history text-violet-600 text-xl block mb-1"></i>ประวัติการตรวจ</button></div></div>      <!-- รายการที่ต้องดำเนินการ -->
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-800">รายการที่ต้องดำเนินการ</span>
@@ -449,12 +422,12 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">ผู้ถือครอง <span class="text-red-500">*</span></label>
-          <input type="text" id="formHolder" required placeholder="ระบุชื่อผู้ถือครอง" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+          <div class="space-y-2 mb-2"><label class="flex gap-2 items-center"><input type="radio" name="modeHolder" value="same" checked onchange="conditional416('Holder')"> ตรงตามทะเบียน <span id="baseHolder" class="text-slate-500"></span></label><label class="flex gap-2 items-center"><input type="radio" name="modeHolder" value="change" onchange="conditional416('Holder')"> เปลี่ยนผู้ถือครอง</label></div><input type="text" id="formHolder" required placeholder="ระบุชื่อผู้ถือครอง" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
         </div>
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">สถานที่ตั้ง <span class="text-red-500">*</span></label>
-          <input type="text" id="formLocation" required placeholder="เช่น กปก., อาคาร 1 / ห้อง LAB 101" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+          <div class="space-y-2 mb-2"><label class="flex gap-2 items-center"><input type="radio" name="modeLocation" value="same" checked onchange="conditional416('Location')"> ตรงตามทะเบียน <span id="baseLocation" class="text-slate-500"></span></label><label class="flex gap-2 items-center"><input type="radio" name="modeLocation" value="change" onchange="conditional416('Location')"> เปลี่ยนสถานที่ตั้ง</label></div><input type="text" id="formLocation" required placeholder="เช่น กปก., อาคาร 1 / ห้อง LAB 101" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
         </div>
 
         <div>
@@ -471,11 +444,11 @@
           <img id="imagePreview" class="mt-2 max-h-32 rounded-xl hidden border mx-auto">
         </div>
 
-        <div class="fixed bottom-16 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-30">
+        <div class="bg-white space-y-2">
           <div class="max-w-md mx-auto">
             <button type="submit" disabled class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
-              <i class="bi bi-check2"></i> บันทึกผลการตรวจ
-            </button>
+              <i class="bi bi-check2"></i> บันทึกและสแกนรายการถัดไป
+            </button><button type="submit" id="saveHome416" class="w-full border rounded-xl py-3 mt-2 text-slate-700">บันทึกและกลับหน้าหลัก</button>
           </div>
         </div>
       </form>
@@ -681,7 +654,7 @@
   </div>
 <dialog id="cyDialog" aria-labelledby="cyTitle" style="margin:auto" class="rounded-2xl p-0 w-[calc(100%-2rem)] max-w-lg shadow-xl" oncancel="event.preventDefault();closeCycle47()"><form onsubmit="saveCycle47(event)" class="p-5 space-y-4"><div class="flex justify-between"><h2 id="cyTitle" class="font-bold text-xl"></h2><button type="button" onclick="closeCycle47()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><label class="block text-sm">ปี พ.ศ.<input id="cyYear" type="number" required min="2500" max="2700" class="block w-full border rounded-xl p-3 mt-1 text-base"></label><label class="block text-sm">สถานะ<select id="cyStatus" class="block w-full border rounded-xl p-3 mt-1"><option value="open">เปิดรอบตรวจ</option><option value="closed">ปิดรอบตรวจ</option></select></label><p class="text-xs text-slate-500">การปิดรอบตรวจจะไม่ลบประวัติ แต่จะไม่อนุญาตให้บันทึกผลตรวจเพิ่ม</p><p id="cyFormError" role="alert" class="text-red-600 text-sm"></p><div class="flex gap-2"><button type="button" onclick="closeCycle47()" class="border rounded-xl p-3">ยกเลิก</button><button id="cySave" class="flex-1 bg-blue-600 text-white rounded-xl p-3 font-bold disabled:opacity-50">บันทึกข้อมูล</button></div></form></dialog><style>#cyDialog::backdrop{background:rgba(15,23,42,.55)}</style>
 <dialog id="umDialog" aria-labelledby="umTitle" class="rounded-2xl p-0 w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] overflow-y-auto shadow-xl" style="margin:auto" oncancel="event.preventDefault();closeUserEditor46()"><form id="umForm" onsubmit="saveUser46(event)" class="p-5 space-y-4" autocomplete="off"><div class="flex justify-between items-center"><h2 id="umTitle" class="font-bold text-xl"></h2><button type="button" onclick="closeUserEditor46()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><label class="block text-sm font-medium">Username *<input id="umName" required pattern="[a-zA-Z0-9_.\-]+" autocapitalize="none" spellcheck="false" class="block w-full border rounded-xl p-3 text-base mt-1"></label><label class="block text-sm font-medium">ชื่อ-นามสกุล *<input id="umFull" required class="block w-full border rounded-xl p-3 text-base mt-1"></label><label class="block text-sm font-medium">PIN 4 หลัก<input id="umPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" class="block w-full border rounded-xl p-3 text-base mt-1"></label><label class="block text-sm font-medium">สิทธิ์การใช้งาน<select id="umRole" class="block w-full border rounded-xl p-3 mt-1"><option value="user">User — เจ้าหน้าที่ตรวจนับ</option><option value="admin">Admin — ผู้ดูแลระบบ</option><option value="exec">Executive — ผู้บริหาร</option></select></label><label class="block text-sm font-medium">สถานะบัญชี<select id="umStatus" class="block w-full border rounded-xl p-3 mt-1"><option>Active</option><option>Deactive</option></select></label><p id="umFormError" role="alert" class="text-red-600 text-sm"></p><div class="flex gap-2 border-t pt-3"><button type="button" onclick="closeUserEditor46()" class="border rounded-xl px-4 py-3">ยกเลิก</button><button id="umSave" type="submit" class="flex-1 bg-blue-600 text-white rounded-xl p-3 font-bold disabled:opacity-50">บันทึกข้อมูล</button></div></form></dialog><style>#umDialog::backdrop{background:rgba(15,23,42,.55)}</style>
-  <script src="app.js?v=20261128-v415"></script>
+  <script src="app.js?v=20261129-v416"></script>
 <dialog id="mdDialog" style="margin:auto" class="rounded-2xl w-[calc(100%-2rem)] max-w-lg shadow-xl" oncancel="if(mdBusy49)event.preventDefault()"><form onsubmit="saveMasterUI49(event)" class="p-5 space-y-4"><h2 id="mdTitle" class="font-bold text-xl"></h2><label class="block">ชื่อรายการ<input id="mdName" required maxlength="250" class="block w-full border rounded-xl p-3"></label><label id="mdParentWrap" class="block">ประเภทหลัก<select id="mdParent" class="block w-full border rounded-xl p-3"></select></label><label class="block">ลำดับ<input id="mdSort" type="number" min="0" step="1" required class="block w-full border rounded-xl p-3"></label><label class="block">สถานะ<select id="mdActive" class="block w-full border rounded-xl p-3"><option value="on">เปิดใช้งาน</option><option value="off">ปิดใช้งาน</option></select></label><p class="text-xs text-slate-500">การแก้ไขมีผลต่อตัวเลือกในอนาคตเท่านั้น ไม่กระทบข้อมูลที่บันทึกไว้แล้ว</p><p id="mdFormError" role="alert" class="text-red-600 text-sm"></p><div class="flex gap-2"><button type="button" onclick="if(!mdBusy49)md49('mdDialog').close()" class="border rounded-xl p-3">ยกเลิก</button><button id="mdSave" class="flex-1 bg-blue-600 text-white rounded-xl p-3">บันทึกข้อมูล</button></div></form></dialog><style>#mdDialog::backdrop{background:rgba(15,23,42,.55)}#mdParentWrap[hidden]{display:none}</style><dialog id="guide412" aria-labelledby="guideTitle412"><div class="g-shell"><div id="guideRole412" class="g-tabs" role="group" aria-label="เลือกบทบาท"><button onclick="chooseGuideRole412('user')">ผู้ตรวจ</button><button onclick="chooseGuideRole412('exec')">ผู้บริหาร</button><button onclick="chooseGuideRole412('admin')">Admin</button></div><div class="g-head"><strong>QUICK START GUIDE</strong><button onclick="document.getElementById('guide412').close()">ข้าม ×</button></div><div id="guideProgress412"></div><div class="guide-art412"><div class="guide-window412"><header><span>● ●</span>Asset Check</header><i id="guideIcon412"></i><div id="guideRows412"></div></div></div><div class="g-copy"><div id="guideStep412"></div><h2 id="guideTitle412"></h2><p id="guideDesc412"></p></div><div id="guideDots412"></div><div class="g-footer"><button id="guideBack412" onclick="moveGuide412(-1)">‹ ย้อนกลับ</button><button id="guideNext412" onclick="moveGuide412(1)">ถัดไป ›</button></div></div></dialog><style>
 #guide412{--guide-color:#2563eb;margin:auto;width:min(680px,calc(100% - 24px));height:min(790px,calc(100dvh - 24px));max-height:none;max-width:none;border:1px solid #e2e8f0;border-radius:24px;background:#fff;color:#0f172a;overflow:hidden;box-shadow:0 24px 70px #0004}#guide412::backdrop{background:#0f172ab8}.g-shell{height:100%;box-sizing:border-box;padding:clamp(12px,3vw,24px);display:grid;grid-template-rows:34px 24px 5px minmax(0,1fr) 110px 12px 44px;gap:12px}.g-tabs{display:flex;gap:8px}.g-tabs[hidden]{visibility:hidden;display:flex}.g-tabs button{padding:4px 16px;border-radius:9px;color:#64748b}.g-tabs button[aria-pressed=true]{background:#eaf1ff;color:#2563eb;font-weight:700}.g-head,.g-footer{display:flex;align-items:center;justify-content:space-between}.g-head{font-size:13px;color:#64748b}.g-head button{font-weight:600}#guideProgress412{display:flex;gap:4px}#guideProgress412 span{flex:1;height:5px;border-radius:9px}.guide-art412{min-height:0;background:#eff4f9;border-radius:18px;padding:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}.guide-window412{width:min(100%,340px);height:100%;max-height:360px;display:flex;flex-direction:column;background:white;border:3px solid #cbd5e1;border-radius:24px;overflow:hidden;text-align:center}.guide-window412 header{position:relative;background:#2563eb;color:white;padding:8px;font-weight:800;font-size:16px;flex-shrink:0}.guide-window412 header span{position:absolute;left:10px;color:#bfdbfe;font-size:12px}.guide-window412>i{display:block;font-size:clamp(22px,5vh,40px);color:#2563eb;margin:4px auto;line-height:1.1}#guideRows412{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:4px 14px 10px;flex:1;min-height:0}#guideRows412>div{background:#eff4f9;border-radius:7px;padding:5px;font-size:clamp(11px,2vh,15px);overflow-wrap:anywhere;color:#334155}.g-copy{text-align:center;overflow:auto}.g-copy h2{font-size:19px;font-weight:800;margin:4px 0}.g-copy p{font-size:14px;color:#64748b;line-height:1.4;margin:0}#guideStep412{font-size:13px;font-weight:800;color:#2563eb}#guideDots412{display:flex;justify-content:center;gap:6px;align-items:center}#guideDots412 button{width:8px;height:8px;border-radius:10px;background:#cbd5e1}#guideDots412 button[aria-current=true]{width:22px;background:#2563eb}.g-footer button{border:1px solid #e2e8f0;border-radius:99px;padding:9px 18px;font-weight:700;font-size:14px}.g-footer button:disabled{opacity:.35}#guideNext412{background:#0f172a;color:white}.g-keys{display:grid!important;grid-template-columns:repeat(3,1fr);gap:3px;background:transparent!important;padding:0!important;width:70%;margin:auto}.g-keys span{background:#e2e8f0;border-radius:4px;padding:1px}.g-primary{background:#2563eb!important;color:white!important;font-weight:700}@media(max-height:620px){.g-shell{gap:6px;grid-template-rows:28px 20px 5px minmax(0,1fr) 86px 10px 36px;padding:10px}.g-copy h2{font-size:16px}.g-copy p{font-size:12px}.guide-window412>i{display:none}.g-footer button{padding:5px 12px}.guide-art412{padding:5px}#guideRows412{gap:2px;padding:3px 8px}#guideRows412>div{padding:2px}}
 
