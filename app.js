@@ -481,7 +481,7 @@ function resolveHomeScreenId() {
 }
 
 function switchScreen(screenName) {
-  if (['users','cycles','master'].includes(screenName) && currentUser?.role !== 'admin') return;
+  if (['admin','users','cycles','master'].includes(screenName) && currentUser?.role !== 'admin') return;
   if (activeScreen === 'scanner' && screenName !== 'scanner') stopScannerSilently();
   activeScreen = screenName;
 
@@ -1275,34 +1275,13 @@ function renderRecords419(k){
  for(const a of filtered){const state=getAssetAuditStatus(a.assetCode,history?'':a.status),card=document.createElement(history?'div':'button');if(!history){card.type='button';card.onclick=()=>openInspectScreen(a.assetCode);}card.className='w-full text-left bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2';const d=new Date(a.auditDate);const date=history&&a.auditDate&&!isNaN(d)?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(d):'';card.innerHTML=`<div class="min-w-0"><div class="text-sm font-semibold text-slate-900 break-words">${escape44(a.assetName)}</div><div class="text-xs text-slate-500 break-words">${escape44(a.assetCode)}</div>${a.location?`<div class="text-xs text-slate-500">${escape44(a.location)}</div>`:''}${date?`<div class="text-xs text-slate-500">${escape44(date)} น.</div>`:''}${showInspector?`<div class="inspector427"><i class="bi bi-person-circle" aria-hidden="true"></i><span>ผู้ตรวจสอบ: <strong>${escape44(inspectorName(a)||'ไม่ระบุผู้ตรวจสอบ')}</strong></span></div>`:''}</div><span class="text-[10px] font-semibold px-2 py-1 rounded-full flex-shrink-0 ${state.color}">${state.label}</span>`;wrap.append(card);}
 }
 
-function renderAdminTable() {
-  const keyword = (document.getElementById('searchAdmin')?.value || '').toLowerCase();
-  const tbody = document.getElementById('adminTableBody');
-  if (!tbody) return;
-  const rows = [];
-
-  allAssets.forEach((asset, idx) => {
-    const str = `${asset.assetCode} ${asset.assetName} ${asset.status}`.toLowerCase();
-    if (keyword && !str.includes(keyword)) return;
-
-    const state = getAssetAuditStatus(asset.assetCode, asset.status);
-    const statusBadge = `<span class="${state.color} px-2 py-0.5 rounded-full text-xs">${state.label}</span>`;
-
-    rows.push(`
-      <tr class="hover:bg-slate-50">
-        <td class="p-2"><input type="checkbox" class="qr-checkbox" value="${asset.assetCode}"></td>
-        <td class="p-2 font-mono text-xs">${asset.assetCode}</td>
-        <td class="p-2">${asset.assetName}</td>
-        <td class="p-2">${statusBadge}</td>
-        <td class="p-2 text-right">
-          <button type="button" onclick="openAdminModal('edit', ${idx})" class="text-blue-600 hover:underline text-xs font-medium">แก้ไข/จำหน่าย</button>
-        </td>
-      </tr>
-    `);
-  });
-  tbody.innerHTML=rows.join('');
+const qrSelected430=new Set();
+function updateQRCount430(){document.getElementById('qrCount430').textContent=qrSelected430.size+' รายการ';}
+function renderAdminTable(){
+ const keyword=(document.getElementById('searchAdmin')?.value||'').toLowerCase(), tbody=document.getElementById('adminTableBody');if(!tbody)return;
+ const mode=document.getElementById('registryMode430').value;document.getElementById('registryTitle430').textContent=mode==='qr'?'จัดการ QR Code':mode==='lifecycle'?'เพิ่ม / จำหน่ายครุภัณฑ์':'จัดการทะเบียนครุภัณฑ์';
+ tbody.innerHTML=allAssets.map((asset,idx)=>{if(!`${asset.assetCode} ${asset.assetName} ${asset.status}`.toLowerCase().includes(keyword))return '';const state=getAssetAuditStatus(asset.assetCode,asset.status);return `<article class="registryCard430"><label class="registryCheck430"><input type="checkbox" class="qr-checkbox" value="${escape44(asset.assetCode)}" ${qrSelected430.has(String(asset.assetCode))?'checked':''} onchange="this.checked?qrSelected430.add(this.value):qrSelected430.delete(this.value);updateQRCount430()" aria-label="เลือก QR Code"></label><div class="registryInfo430"><strong>${escape44(asset.assetName)}</strong><small>${escape44(asset.assetCode)}</small><span class="${state.color} px-2 py-1 rounded-full text-xs">${state.label}</span></div><button type="button" class="registryEdit430" onclick="openAdminModal('edit',${idx})">แก้ไข/จำหน่าย</button></article>`;}).join('');updateQRCount430();
 }
-
 const admEl = id => document.getElementById(id);
 function showAdminDate() {
   const d = admEl('admAcquireDate').value.split('-');
@@ -1398,53 +1377,32 @@ function exportReportCSV() {
 }
 
 function toggleSelectAllQR(master) {
-  document.querySelectorAll('.qr-checkbox').forEach(cb => cb.checked = master.checked);
+  document.querySelectorAll('.qr-checkbox').forEach(cb => {cb.checked=master.checked; if(cb.checked)qrSelected430.add(cb.value);else qrSelected430.delete(cb.value);});updateQRCount430();
 }
 
-function printSelectedQRCodes() {
-  const checked = Array.from(document.querySelectorAll('.qr-checkbox:checked')).map(cb => cb.value);
-  if (checked.length === 0) {
-    Swal.fire('แจ้งเตือน', 'กรุณาติ๊กเลือกรายการครุภัณฑ์ที่ต้องการพิมพ์ QR Code ก่อน', 'info');
-    return;
-  }
-
-  const grid = document.getElementById('qrGrid');
-  grid.innerHTML = '';
-
-  checked.forEach((code, i) => {
-    const asset = allAssets.find(a => a.assetCode === code);
-    if (!asset) return;
-
-    const cleanCode = String(asset.assetCode || '').trim();
-    const box = document.createElement('div');
-    box.className = 'asset-tag421';
-    box.innerHTML = `
-      <div class="tag-head421"><strong>กปถ.</strong><span>ASSET CHECK</span></div>
-      <div id="qr-${i}" class="tag-qr421"></div>
-      <div class="tag-code421">${escape44(cleanCode)}</div>
-      <div class="tag-name421">${escape44(asset.assetName)}</div>
-      <div class="tag-foot421">สแกนเพื่อตรวจสอบครุภัณฑ์</div>
-    `;
-    grid.appendChild(box);
-
-    new QRCode(document.getElementById(`qr-${i}`), {
-      text: cleanCode,
-      width: 192,
-      height: 192,
-      colorDark: '#000000',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  });
-
-  setTimeout(() => {
-    document.querySelectorAll('#qrGrid canvas, #qrGrid img').forEach(el => {
-      el.style.imageRendering = 'pixelated';
-    });
-    document.body.classList.add("printing-tags421");
-    try { window.print(); } finally { document.body.classList.remove("printing-tags421"); }
-  }, 500);
+let qrUrl430='', qrFile430=null, qrBusy430=false;
+function openRegistry430(mode='registry'){
+ if(currentUser?.role!=='admin')return;
+ document.getElementById('registryMode430').value=mode; switchScreen('admin');
 }
+function printSelectedQRCodes(){
+ if(currentUser?.role!=='admin')return;
+ const assets=allAssets.filter(a=>qrSelected430.has(String(a.assetCode)));
+ if(!assets.length){Swal.fire('กรุณาเลือกรายการ','','info');return;}
+ const grid=document.getElementById('qrPreview430');grid.replaceChildren();
+ if(qrUrl430)URL.revokeObjectURL(qrUrl430);qrUrl430='';qrFile430=null;
+ document.getElementById('qrOpen430').hidden=true;document.getElementById('qrShare430').hidden=true;
+ try{for(const asset of assets){const box=document.createElement('div');box.className='asset-tag421';box.innerHTML=`<div class="tag-head421"><strong>กปถ.</strong><span>ASSET CHECK</span></div><div class="tag-qr421"></div><div class="tag-code421">${escape44(asset.assetCode)}</div><div class="tag-name421">${escape44(asset.assetName)}</div><div class="tag-foot421">สแกนเพื่อตรวจสอบครุภัณฑ์</div>`;grid.append(box);new QRCode(box.querySelector('.tag-qr421'),{text:String(asset.assetCode).trim(),width:192,height:192,correctLevel:QRCode.CorrectLevel.M});}document.getElementById('qrDialog430').showModal();}catch(e){Swal.fire('สร้าง QR ไม่สำเร็จ',e.message,'error');}
+}
+async function createQRPDF430(){
+ if(qrBusy430)return;qrBusy430=true;const btn=document.getElementById('qrCreate430');btn.disabled=true;btn.textContent='กำลังสร้าง PDF…';
+ try{if(!window.jspdf?.jsPDF||!window.html2canvas)throw Error('โหลดเครื่องมือ PDF ไม่สำเร็จ');await document.fonts.ready;
+ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const cards=[...document.querySelectorAll('#qrPreview430 .asset-tag421')];
+ for(let i=0;i<cards.length;i++){const canvas=await html2canvas(cards[i],{scale:3,backgroundColor:'#ffffff'});if(i&&i%12===0)pdf.addPage();const x=10+(i%3)*64,y=10+Math.floor((i%12)/3)*69;const height=Math.min(65,60*canvas.height/canvas.width);const width=height*canvas.width/canvas.height;pdf.addImage(canvas.toDataURL('image/png'),'PNG',x+(60-width)/2,y,width,height);}
+ const blob=pdf.output('blob');if(qrUrl430)URL.revokeObjectURL(qrUrl430);qrUrl430=URL.createObjectURL(blob);qrFile430=new File([blob],'Asset-Check-QR.pdf',{type:'application/pdf'});const link=document.getElementById('qrOpen430');link.href=qrUrl430;link.hidden=false;document.getElementById('qrShare430').hidden=!navigator.canShare?.({files:[qrFile430]});
+ }catch(e){alert(e.message);}finally{qrBusy430=false;btn.disabled=false;btn.textContent='สร้างไฟล์ PDF';}
+}
+async function shareQR430(){try{if(qrFile430)await navigator.share({files:[qrFile430],title:'Asset Check QR'});}catch(e){if(e.name!=='AbortError')alert('แชร์ไฟล์ไม่สำเร็จ');}}
 
 // V3.2: in-page image viewer, no external navigation.
 let imageModalPreviousFocus = null;
