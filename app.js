@@ -59,6 +59,7 @@ function loadingProgress(percent, message) {
   document.getElementById('loadingPercent45').textContent = loadingPercent + '%';
   document.getElementById('loadingBar45').style.width = loadingPercent + '%';
   document.getElementById('loadingTrack45').setAttribute('aria-valuenow', loadingPercent);
+  document.getElementById('loadingTrack45').style.setProperty('--road-progress', loadingPercent + '%');
   if (message) document.getElementById('loadingMessage45').textContent = message;
 }
 function loadingStart(){
