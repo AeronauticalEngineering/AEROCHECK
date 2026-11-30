@@ -266,7 +266,7 @@ function renderBottomNavByRole() {
   if (currentUser.role === 'exec') {
     navContainer.className = 'max-w-md mx-auto grid grid-cols-4 items-center py-1.5 text-[10px] font-medium';
     navContainer.innerHTML = `
-      <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-blue-600">
+      <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-violet-600">
         <i class="bi bi-pie-chart-fill text-lg leading-none mb-1"></i>
         <span>ภาพรวม</span>
       </button>
@@ -289,7 +289,7 @@ function renderBottomNavByRole() {
   if (currentUser.role === 'admin') {
     navContainer.className = 'max-w-md mx-auto grid grid-cols-5 items-center py-1.5 text-[10px] font-medium';
     navContainer.innerHTML = `
-      <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-blue-600">
+      <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-violet-600">
         <i class="bi bi-house-door-fill text-lg leading-none mb-1"></i>
         <span>หน้าหลัก</span>
       </button>
@@ -298,7 +298,7 @@ function renderBottomNavByRole() {
         <span>ทะเบียน</span>
       </button>
       <button type="button" onclick="openScannerScreen()" data-nav="scanner" class="flex flex-col items-center justify-center -mt-4">
-        <span class="w-11 h-11 rounded-2xl bg-blue-600 text-white shadow-md flex items-center justify-center text-xl">
+        <span class="w-11 h-11 rounded-2xl bg-violet-600 text-white shadow-md flex items-center justify-center text-xl">
           <i class="bi bi-qr-code-scan"></i>
         </span>
       </button>
@@ -316,7 +316,7 @@ function renderBottomNavByRole() {
 
   navContainer.className = 'max-w-md mx-auto grid grid-cols-5 items-center py-1.5 text-[10px] font-medium';
   navContainer.innerHTML = `
-    <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-blue-600">
+    <button type="button" onclick="switchScreen('home')" data-nav="home" class="bnav-btn flex flex-col items-center justify-center py-1 text-violet-600">
       <i class="bi bi-house-door-fill text-lg leading-none mb-1"></i>
       <span>หน้าหลัก</span>
     </button>
@@ -325,7 +325,7 @@ function renderBottomNavByRole() {
       <span>รายการ</span>
     </button>
     <button type="button" onclick="openScannerScreen()" data-nav="scanner" class="flex flex-col items-center justify-center -mt-4">
-      <span class="w-11 h-11 rounded-2xl bg-blue-600 text-white shadow-md flex items-center justify-center text-xl">
+      <span class="w-11 h-11 rounded-2xl bg-violet-600 text-white shadow-md flex items-center justify-center text-xl">
         <i class="bi bi-qr-code-scan"></i>
       </span>
     </button>
@@ -505,11 +505,11 @@ function switchScreen(screenName) {
   });
 
   document.querySelectorAll('.bnav-btn').forEach(btn => {
-    btn.classList.remove('text-blue-600');
+    btn.classList.remove('text-violet-600');
     btn.classList.add('text-slate-400');
     if (btn.dataset.nav === screenName) {
       btn.classList.remove('text-slate-400');
-      btn.classList.add('text-blue-600');
+      btn.classList.add('text-violet-600');
     }
   });
 
@@ -701,7 +701,7 @@ function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, d
         datasets: [{
           label: 'ความคืบหน้า (%)',
           data: topDepts.map(([, s]) => (s.total > 0 ? Math.round((s.audited / s.total) * 100) : 0)),
-          backgroundColor: '#2563eb',
+          backgroundColor: '#6d28d9',
           borderRadius: 8,
           maxBarThickness: 24
         }]
@@ -728,7 +728,7 @@ function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, d
 
     notesEl.innerHTML = notes.map(n => `
       <div class="flex items-start gap-2 bg-slate-50 rounded-xl px-3 py-2 text-slate-700">
-        <i class="bi bi-info-circle-fill text-blue-600 mt-0.5 flex-shrink-0"></i>
+        <i class="bi bi-info-circle-fill text-violet-600 mt-0.5 flex-shrink-0"></i>
         <span>${n}</span>
       </div>
     `).join('');
@@ -747,12 +747,12 @@ function executiveData428(){
 }
 function pct428(n,d){return d?100*n/d:0;}
 function money428(n){return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2});}
-function bar428(n,d,color='#2563eb'){const p=pct428(n,d);return `<div class="bar428" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.toFixed(1)}"><span style="width:${p}%;background:${color}"></span></div>`;}
+function bar428(n,d,color='#6d28d9'){const p=pct428(n,d);return `<div class="bar428" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.toFixed(1)}"><span style="width:${p}%;background:${color}"></span></div>`;}
 function renderExecAnalyticsScreen(){
  const wrap=document.getElementById('execDeptBreakdownCards'), people=document.getElementById('execInspectors428');if(!wrap||!people)return;
  if(!dataReady){wrap.textContent='ยังไม่มีข้อมูลพร้อมแสดง';people.textContent='';return;}
  const d=executiveData428();
- wrap.innerHTML=d.depts.map(([name,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(name)}</strong><strong class="text-blue-600">${pct428(s.audited,s.total).toFixed(1)}%</strong></div>${bar428(s.audited,s.total)}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div><div class="exec-line428 exec-value428"><span>มูลค่ารวม</span><strong>฿${money428(s.value)}</strong></div></article>`).join('')||'ไม่มีครุภัณฑ์';
+ wrap.innerHTML=d.depts.map(([name,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(name)}</strong><strong class="text-violet-600">${pct428(s.audited,s.total).toFixed(1)}%</strong></div>${bar428(s.audited,s.total)}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div><div class="exec-line428 exec-value428"><span>มูลค่ารวม</span><strong>฿${money428(s.value)}</strong></div></article>`).join('')||'ไม่มีครุภัณฑ์';
  people.innerHTML=`<div class="exec-line428 text-slate-500"><span>ผู้ตรวจที่ระบุชื่อ ${d.people.filter(p=>p.name!=='ไม่ระบุผู้ตรวจสอบ').length} คน</span><span>ตรวจแล้ว ${d.done} รายการ</span></div>`+ (d.people.map(p=>`<article class="exec-card428"><div class="exec-line428"><strong><i class="bi bi-person-circle"></i> ${escape44(p.name)}</strong><strong class="text-violet-700">${pct428(p.total,d.done).toFixed(1)}%</strong></div>${bar428(p.total,d.done,'#7c3aed')}<div class="text-slate-600">ตรวจแล้ว ${p.total} รายการ</div><div class="exec-status428">${[['ปกติ','normal','#059669','#ecfdf5'],['ชำรุด','damaged','#ea580c','#fff7ed'],['ไม่พบ','lost','#dc2626','#fef2f2']].map(([label,k,c,b])=>`<div style="color:${c};background:${b}"><strong>${p[k]}</strong>${label}</div>`).join('')}</div>${p.other?`<div>สถานะอื่น ${p.other} รายการ</div>`:''}</article>`).join('')||'<p>ยังไม่มีผลตรวจ</p>');
 }
 function previewExecutive429(){
@@ -828,7 +828,7 @@ let cycleBusy47=false, cycleOriginal47=null;
 const cy47=id=>document.getElementById(id);
 function openAuditCycleModal(){if(currentUser?.role!=='admin')return;switchScreen('cycles');renderCycles47();refreshCyclePage47();}
 async function refreshCyclePage47(){if(cycleBusy47||currentUser?.role!=='admin')return;cycleBusy47=true;loadingStart();loadingProgress(25,'กำลังโหลดรอบตรวจ');try{await refreshCycles();renderCycles47();loadingProgress(100,'โหลดข้อมูลเรียบร้อย');cy47('cyError').textContent='';}catch(e){cy47('cyError').textContent=e.message;}finally{cycleBusy47=false;loadingEnd();}}
-function renderCycles47(){const q=cy47('cySearch').value.trim(), f=cy47('cyFilter').value;cy47('cyTotal').textContent=auditCycles.length;cy47('cyOpen').textContent=auditCycles.filter(x=>x.open).length;cy47('cyClosed').textContent=auditCycles.filter(x=>!x.open).length;const rows=auditCycles.filter(x=>String(x.year).includes(q)&&(!f||(f==='open')===x.open)).sort((a,b)=>b.year-a.year);cy47('cyList').innerHTML=rows.map(x=>`<article class="bg-white border rounded-2xl p-4 flex items-center gap-3"><span class="w-12 h-12 rounded-xl flex items-center justify-center ${x.open?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}"><i class="bi bi-calendar-${x.open?'check':'x'} text-xl"></i></span><div class="flex-1"><div class="font-bold">ปี พ.ศ. ${Number(x.year)}</div><span class="text-xs ${x.open?'text-emerald-700':'text-slate-500'}">${x.open?'เปิดรอบตรวจ':'ปิดรอบตรวจ'}</span></div><button type="button" onclick="editCycle47(${Number(x.year)})" class="border rounded-xl px-3 py-2 text-blue-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button></article>`).join('')||'<p class="text-center text-slate-500 p-6">ไม่พบรอบตรวจ</p>';}
+function renderCycles47(){const q=cy47('cySearch').value.trim(), f=cy47('cyFilter').value;cy47('cyTotal').textContent=auditCycles.length;cy47('cyOpen').textContent=auditCycles.filter(x=>x.open).length;cy47('cyClosed').textContent=auditCycles.filter(x=>!x.open).length;const rows=auditCycles.filter(x=>String(x.year).includes(q)&&(!f||(f==='open')===x.open)).sort((a,b)=>b.year-a.year);cy47('cyList').innerHTML=rows.map(x=>`<article class="bg-white border rounded-2xl p-4 flex items-center gap-3"><span class="w-12 h-12 rounded-xl flex items-center justify-center ${x.open?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}"><i class="bi bi-calendar-${x.open?'check':'x'} text-xl"></i></span><div class="flex-1"><div class="font-bold">ปี พ.ศ. ${Number(x.year)}</div><span class="text-xs ${x.open?'text-emerald-700':'text-slate-500'}">${x.open?'เปิดรอบตรวจ':'ปิดรอบตรวจ'}</span></div><button type="button" onclick="editCycle47(${Number(x.year)})" class="border rounded-xl px-3 py-2 text-violet-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button></article>`).join('')||'<p class="text-center text-slate-500 p-6">ไม่พบรอบตรวจ</p>';}
 function editCycle47(year=null){if(cycleBusy47||currentUser?.role!=='admin')return;cycleOriginal47=year;const x=auditCycles.find(r=>Number(r.year)===year);cy47('cyTitle').textContent=x?'แก้ไขรอบตรวจ':'เพิ่มรอบตรวจใหม่';cy47('cyYear').value=x?x.year:new Date().getFullYear()+543;cy47('cyYear').readOnly=!!x;cy47('cyStatus').value=x&&!x.open?'closed':'open';cy47('cyFormError').textContent='';cy47('cyDialog').showModal();}
 function closeCycle47(){if(!cycleBusy47)cy47('cyDialog').close();}
 async function saveCycle47(e){e.preventDefault();if(cycleBusy47||currentUser?.role!=='admin')return;const year=Number(cy47('cyYear').value),open=cy47('cyStatus').value==='open';if(!Number.isInteger(year)||year<2500||year>2700||(cycleOriginal47===null&&auditCycles.some(x=>Number(x.year)===year))){cy47('cyFormError').textContent='ปีไม่ถูกต้องหรือมีรอบตรวจปีนี้แล้ว';return;}cycleBusy47=true;cy47('cySave').disabled=true;cy47('cySave').textContent='กำลังบันทึก...';try{await adminApi('saveCycle',{year,open});cy47('cyDialog').close();await refreshCycles();renderCycles47();await loadAuditStatus();cy47('cyNotice').textContent='บันทึกข้อมูลเรียบร้อย';}catch(e){cy47(cy47('cyDialog').open?'cyFormError':'cyError').textContent=e.message;}finally{cycleBusy47=false;cy47('cySave').disabled=false;cy47('cySave').textContent='บันทึกข้อมูล';}}
@@ -859,9 +859,9 @@ function renderUsers46(){
   const pages=Math.max(1,Math.ceil(rows.length/20)); umPage=Math.min(pages,Math.max(1,umPage));
   um('umCount').textContent=`พบ ${rows.length} จาก ${all.length} คน`; um('umPage').textContent=`หน้า ${umPage} / ${pages}`; um('umPrev').disabled=umPage===1;um('umNext').disabled=umPage===pages;
   const icon=r=>({admin:'shield-check',exec:'briefcase',user:'person'})[r]||'person';
-  const tone=r=>({admin:'bg-violet-100 text-violet-700',exec:'bg-amber-100 text-amber-700',user:'bg-blue-100 text-blue-700'})[r]||'bg-slate-100';
+  const tone=r=>({admin:'bg-violet-100 text-violet-700',exec:'bg-amber-100 text-amber-700',user:'bg-violet-100 text-violet-700'})[r]||'bg-slate-100';
   const badge=u=>`<span class="inline-block rounded-full px-2 py-1 text-xs ${u.status==='Active'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-700'}">${escape44(u.status)}</span>`;
-  const edit=u=>`<button type="button" data-um-edit="${escape44(u.username)}" class="border rounded-xl px-3 py-2 text-blue-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button>`;
+  const edit=u=>`<button type="button" data-um-edit="${escape44(u.username)}" class="border rounded-xl px-3 py-2 text-violet-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button>`;
   const visible=rows.slice((umPage-1)*20,umPage*20);
   um('umTable').innerHTML=visible.map(u=>`<tr class="border-t"><td class="p-3 font-medium">${escape44(u.username)}</td><td class="p-3">${escape44(u.fullName)}</td><td class="p-3"><span class="rounded-lg px-2 py-1 ${tone(u.role)}"><i class="bi bi-${icon(u.role)}"></i> ${escape44(umRoleLabel(u.role))}</span></td><td class="p-3">${badge(u)}</td><td class="p-3">${edit(u)}</td></tr>`).join('');
   um('umCards').innerHTML=visible.map(u=>`<article class="border rounded-2xl p-3 bg-white space-y-3"><div class="flex items-center gap-3"><span class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center ${tone(u.role)}"><i class="bi bi-${icon(u.role)} text-xl"></i></span><div class="min-w-0 flex-1 break-words"><div class="font-bold">${escape44(u.fullName)}</div><div class="text-sm text-slate-500">@${escape44(u.username)}</div></div>${edit(u)}</div><div class="flex justify-between items-center text-sm text-slate-600">${escape44(umRoleLabel(u.role))}${badge(u)}</div></article>`).join('');
@@ -1259,7 +1259,7 @@ function renderRecords419(k){
  const loc=el(k+'Location419'), old=loc.value;const locations=[...new Set(rows.map(a=>String(a.location||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
  loc.replaceChildren(new Option('ทุกตำแหน่ง',''),...locations.map(x=>new Option(x,x)));if(locations.includes(old))loc.value=old;
  const status=el(k+'Status419'), group=a=>auditGroup(a), q=el(history?'historySearch419':'listSearchInput').value.trim().toLowerCase();
- const cards=history?[['','ตรวจแล้ว','clipboard-check','#2563eb','#eff6ff'],['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2']]:[['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2'],['pending','รอตรวจ','clock','#475569','#e2e8f0']];
+ const cards=history?[['','ตรวจแล้ว','clipboard-check','#6d28d9','#f5f3ff'],['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2']]:[['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2'],['pending','รอตรวจ','clock','#475569','#e2e8f0']];
  const summary=el(k+'Summary419');summary.replaceChildren();for(const [key,label,icon,color,bg] of cards){const btn=document.createElement('button');btn.type='button';btn.style.color=color;btn.style.background=bg;btn.setAttribute('aria-pressed',String(status.value===key));btn.innerHTML=`<i class="bi bi-${icon}"></i><strong>${rows.filter(a=>!key||group(a)===key).length}</strong><span>${label}</span>`;btn.onclick=()=>{status.value=status.value===key?'':key;renderRecords419(k)};summary.append(btn);}
  const showInspector=history&&currentUser?.role==='admin';
  const inspector=el('historyInspector427');
@@ -1468,7 +1468,7 @@ function renderMaster49(){
  md49('mdTotal').textContent=all.length;md49('mdOn').textContent=all.filter(r=>r.active).length;md49('mdOff').textContent=all.filter(r=>!r.active).length;
  const rows=all.filter(r=>(r.name+' '+r.id+' '+(mdRows49.find(p=>p.id===r.parentId)?.name||'')).toLowerCase().includes(q)&&(!f||r.active===(f==='on'))).sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name,'th'));
  const list=md49('mdList');list.replaceChildren();
- for(const r of rows){const el=document.createElement('article');el.className='md-item';const parent=mdRows49.find(p=>p.id===r.parentId)?.name||'';el.innerHTML=`<i class="bi bi-${icons[group]} text-blue-600 text-xl"></i><div class="flex-1 min-w-0 space-y-1"><div class="font-bold break-words">${escape44(r.name)}</div>${parent?`<div class="text-xs text-slate-500">${escape44(parent)}</div>`:''}<div class="text-sm text-slate-500">ลำดับ ${r.sort}</div><div class="text-xs ${r.active?'text-emerald-700':'text-slate-500'}"><i class="bi bi-${r.active?'check-circle':'dash-circle'}"></i> ${r.active?'เปิดใช้งาน':'ปิดใช้งาน'}</div></div>`;const b=document.createElement('button');b.type='button';b.className='md-edit';b.innerHTML='<i class="bi bi-pencil-square"></i> แก้ไข';b.onclick=()=>editMaster49(r.id);el.append(b);list.append(el);}
+ for(const r of rows){const el=document.createElement('article');el.className='md-item';const parent=mdRows49.find(p=>p.id===r.parentId)?.name||'';el.innerHTML=`<i class="bi bi-${icons[group]} text-violet-600 text-xl"></i><div class="flex-1 min-w-0 space-y-1"><div class="font-bold break-words">${escape44(r.name)}</div>${parent?`<div class="text-xs text-slate-500">${escape44(parent)}</div>`:''}<div class="text-sm text-slate-500">ลำดับ ${r.sort}</div><div class="text-xs ${r.active?'text-emerald-700':'text-slate-500'}"><i class="bi bi-${r.active?'check-circle':'dash-circle'}"></i> ${r.active?'เปิดใช้งาน':'ปิดใช้งาน'}</div></div>`;const b=document.createElement('button');b.type='button';b.className='md-edit';b.innerHTML='<i class="bi bi-pencil-square"></i> แก้ไข';b.onclick=()=>editMaster49(r.id);el.append(b);list.append(el);}
  if(!rows.length)list.textContent='ไม่พบรายการ';
 }
 function editMaster49(id=''){if(mdBusy49||currentUser?.role!=='admin')return;mdId49=id;const r=mdRows49.find(x=>x.id===id),group=r?.group||md49('mdGroup').value;md49('mdTitle').textContent=(r?'แก้ไข':'เพิ่ม')+mdGroups49[group];md49('mdName').value=r?.name||'';md49('mdSort').value=r?.sort??(Math.max(0,...mdRows49.filter(x=>x.group===group).map(x=>x.sort))+1);md49('mdActive').value=r&&!r.active?'off':'on';const parent=md49('mdParent');parent.replaceChildren(new Option('เลือกประเภทหลัก',''));for(const x of mdRows49.filter(x=>x.group==='Category'&&(x.active||x.id===r?.parentId)))parent.add(new Option(x.name,x.id));parent.value=r?.parentId||'';parent.disabled=group!=='SubCategory';md49('mdParentWrap').hidden=group!=='SubCategory';md49('mdDialog').dataset.group=group;md49('mdFormError').textContent='';md49('mdDialog').showModal();}
@@ -1482,11 +1482,11 @@ const guideSteps412={
 let guideRole412='user',guideIndex412=0;
 function chooseGuideRole412(role){if(currentUser||!guideSteps412[role])return;guideRole412=role;guideIndex412=0;renderGuide412();}
 function openGuide412(){guideRole412=currentUser?.role||'user';if(!guideSteps412[guideRole412])guideRole412='user';guideIndex412=0;document.getElementById('guideRole412').hidden=!!currentUser;renderGuide412();document.getElementById('guide412').showModal();}
-function renderGuide412(){const steps=guideSteps412[guideRole412],s=steps[guideIndex412],el=id=>document.getElementById(id);[...el('guideRole412').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(['user','exec','admin'][i]===guideRole412)));el('guideProgress412').innerHTML=steps.map((_,i)=>`<span style="background:${i<=guideIndex412?'#2563eb':'#e2e8f0'}"></span>`).join('');el('guideStep412').textContent=`STEP ${String(guideIndex412+1).padStart(2,'0')} / ${String(steps.length).padStart(2,'0')}`;el('guideTitle412').textContent=s[0];el('guideDesc412').textContent=s[1];el('guideIcon412').className='bi bi-'+s[2];const rows=el('guideRows412');rows.replaceChildren();const add=(t,c='')=>{const d=document.createElement('div');d.textContent=t;d.className=c;rows.append(d);return d;};if(s[2]==='person-lock'){add('Username');add('●  ●  ●  ●');const keys=add('','g-keys');for(let i=1;i<=9;i++){const k=document.createElement('span');k.textContent=i;keys.append(k);}add('เข้าสู่ระบบ','g-primary');}else{s[3].forEach((t,i)=>add(t,i===s[3].length-1&&/บันทึก|พิมพ์|Export/.test(t)?'g-primary':''));}el('guideDots412').replaceChildren(...steps.map((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','ขั้นตอน '+(i+1));b.setAttribute('aria-current',String(i===guideIndex412));b.onclick=()=>{guideIndex412=i;renderGuide412();};return b;}));el('guideBack412').disabled=guideIndex412===0;el('guideNext412').textContent=guideIndex412===steps.length-1?'เสร็จสิ้น ✓':'ถัดไป ›';}
+function renderGuide412(){const steps=guideSteps412[guideRole412],s=steps[guideIndex412],el=id=>document.getElementById(id);[...el('guideRole412').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(['user','exec','admin'][i]===guideRole412)));el('guideProgress412').innerHTML=steps.map((_,i)=>`<span style="background:${i<=guideIndex412?'#6d28d9':'#e2e8f0'}"></span>`).join('');el('guideStep412').textContent=`STEP ${String(guideIndex412+1).padStart(2,'0')} / ${String(steps.length).padStart(2,'0')}`;el('guideTitle412').textContent=s[0];el('guideDesc412').textContent=s[1];el('guideIcon412').className='bi bi-'+s[2];const rows=el('guideRows412');rows.replaceChildren();const add=(t,c='')=>{const d=document.createElement('div');d.textContent=t;d.className=c;rows.append(d);return d;};if(s[2]==='person-lock'){add('Username');add('●  ●  ●  ●');const keys=add('','g-keys');for(let i=1;i<=9;i++){const k=document.createElement('span');k.textContent=i;keys.append(k);}add('เข้าสู่ระบบ','g-primary');}else{s[3].forEach((t,i)=>add(t,i===s[3].length-1&&/บันทึก|พิมพ์|Export/.test(t)?'g-primary':''));}el('guideDots412').replaceChildren(...steps.map((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','ขั้นตอน '+(i+1));b.setAttribute('aria-current',String(i===guideIndex412));b.onclick=()=>{guideIndex412=i;renderGuide412();};return b;}));el('guideBack412').disabled=guideIndex412===0;el('guideNext412').textContent=guideIndex412===steps.length-1?'เสร็จสิ้น ✓':'ถัดไป ›';}
 function moveGuide412(n){const next=guideIndex412+n;if(next>=guideSteps412[guideRole412].length){document.getElementById('guide412').close();return;}guideIndex412=Math.max(0,next);renderGuide412();}
 
 // V4.14: illustrated quick-start preview, isolated from application data.
-const guideColors414={user:'#2563eb',admin:'#7c3aed',exec:'#059669'};
+const guideColors414={user:'#6d28d9',admin:'#7c3aed',exec:'#059669'};
 const guideOriginalRender414=renderGuide412;
 renderGuide412=function(){
  guideOriginalRender414();
