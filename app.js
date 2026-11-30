@@ -55,7 +55,8 @@ let latestStats = { total: 0, audited: 0 };
 let activeScreen = "home", dashboardFilter = "", dashboardLimit = 30, loadingDepth = 0, dataReady = false, reportSequence = 0;
 let loadingPercent = 0;
 function loadingProgress(percent, message) {
-  loadingPercent = Math.max(loadingPercent, percent);
+  loadingPercent = Math.max(loadingPercent, Math.min(100, Math.max(0, Number(percent) || 0)));
+  document.getElementById('loadingTrack45').style.setProperty('--road-progress', loadingPercent + '%');
   document.getElementById('loadingPercent45').textContent = loadingPercent + '%';
   document.getElementById('loadingBar45').style.width = loadingPercent + '%';
   document.getElementById('loadingTrack45').setAttribute('aria-valuenow', loadingPercent);
@@ -71,7 +72,9 @@ function loadingStart(){
 function loadingEnd(){
   if (--loadingDepth <= 0) {
     loadingDepth = 0;
-    document.getElementById('dataLoading').classList.add('hidden');
+    const overlay = document.getElementById('dataLoading');
+    if (loadingPercent === 100) setTimeout(() => { if (!loadingDepth) overlay.classList.add('hidden'); }, 450);
+    else overlay.classList.add('hidden');
   }
 }
 function escape44(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -1352,18 +1355,20 @@ function printSelectedQRCodes() {
 
     const cleanCode = String(asset.assetCode || '').trim();
     const box = document.createElement('div');
-    box.className = 'border border-black p-3 flex flex-col items-center text-center break-inside-avoid bg-white';
+    box.className = 'asset-tag421';
     box.innerHTML = `
-      <div id="qr-${i}" class="p-2 bg-white flex items-center justify-center"></div>
-      <div class="font-bold text-xs font-mono text-black mt-1 tracking-wide">${cleanCode}</div>
-      <div class="text-[11px] text-black leading-snug break-words whitespace-normal w-full mt-0.5">${asset.assetName}</div>
+      <div class="tag-head421"><strong>กปถ.</strong><span>ASSET CHECK</span></div>
+      <div id="qr-${i}" class="tag-qr421"></div>
+      <div class="tag-code421">${escape44(cleanCode)}</div>
+      <div class="tag-name421">${escape44(asset.assetName)}</div>
+      <div class="tag-foot421">สแกนเพื่อตรวจสอบครุภัณฑ์</div>
     `;
     grid.appendChild(box);
 
     new QRCode(document.getElementById(`qr-${i}`), {
       text: cleanCode,
-      width: 112,
-      height: 112,
+      width: 192,
+      height: 192,
       colorDark: '#000000',
       colorLight: '#ffffff',
       correctLevel: QRCode.CorrectLevel.M
@@ -1374,7 +1379,8 @@ function printSelectedQRCodes() {
     document.querySelectorAll('#qrGrid canvas, #qrGrid img').forEach(el => {
       el.style.imageRendering = 'pixelated';
     });
-    window.print();
+    document.body.classList.add("printing-tags421");
+    try { window.print(); } finally { document.body.classList.remove("printing-tags421"); }
   }, 500);
 }
 
