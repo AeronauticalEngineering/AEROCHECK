@@ -755,14 +755,55 @@ function renderExecAnalyticsScreen(){
  wrap.innerHTML=d.depts.map(([name,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(name)}</strong><strong class="text-blue-600">${pct428(s.audited,s.total).toFixed(1)}%</strong></div>${bar428(s.audited,s.total)}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div><div class="exec-line428 exec-value428"><span>มูลค่ารวม</span><strong>฿${money428(s.value)}</strong></div></article>`).join('')||'ไม่มีครุภัณฑ์';
  people.innerHTML=`<div class="exec-line428 text-slate-500"><span>ผู้ตรวจที่ระบุชื่อ ${d.people.filter(p=>p.name!=='ไม่ระบุผู้ตรวจสอบ').length} คน</span><span>ตรวจแล้ว ${d.done} รายการ</span></div>`+ (d.people.map(p=>`<article class="exec-card428"><div class="exec-line428"><strong><i class="bi bi-person-circle"></i> ${escape44(p.name)}</strong><strong class="text-violet-700">${pct428(p.total,d.done).toFixed(1)}%</strong></div>${bar428(p.total,d.done,'#7c3aed')}<div class="text-slate-600">ตรวจแล้ว ${p.total} รายการ</div><div class="exec-status428">${[['ปกติ','normal','#059669','#ecfdf5'],['ชำรุด','damaged','#ea580c','#fff7ed'],['ไม่พบ','lost','#dc2626','#fef2f2']].map(([label,k,c,b])=>`<div style="color:${c};background:${b}"><strong>${p[k]}</strong>${label}</div>`).join('')}</div>${p.other?`<div>สถานะอื่น ${p.other} รายการ</div>`:''}</article>`).join('')||'<p>ยังไม่มีผลตรวจ</p>');
 }
-async function downloadExecutivePDF(){
+function previewExecutive429(){
  if(currentUser?.role!=='exec'||!dataReady){Swal.fire('ข้อมูลยังไม่พร้อม','กรุณาโหลดข้อมูลให้เรียบร้อยก่อนพิมพ์','warning');return;}
  const d=executiveData428(), c=d.counts, area=document.getElementById('execPrint428');
  const row=(cells)=>'<tr>'+cells.map(x=>`<td>${escape44(x)}</td>`).join('')+'</tr>';
  const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>`<th>${escape44(x)}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
  area.innerHTML=`<header><h1>รายงานสรุปผลการตรวจสอบครุภัณฑ์</h1><h2>ประจำปี พ.ศ. ${escape44(document.getElementById('auditYear').value)}</h2><p>Asset Check • ${escape44(new Intl.DateTimeFormat('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date()))}</p></header><h3>1. ภาพรวม</h3><p>ทั้งหมด ${d.total} รายการ | ตรวจแล้ว ${d.done} | รอตรวจ ${c.pending} | ความคืบหน้า ${pct428(d.done,d.total).toFixed(1)}%</p>${bar428(d.done,d.total)}<p>มูลค่ารวม ฿${money428(d.value)}</p>${table(['ปกติ','ชำรุด','ไม่พบ','สถานะอื่น','รอตรวจ'],[row([c.normal,c.damaged,c.lost,c.other,c.pending])])}<h3>2. ความคืบหน้าแยกตามหน่วยงาน</h3>${table(['หน่วยงาน','ทั้งหมด','ตรวจแล้ว','รอตรวจ','%','มูลค่า (บาท)'],d.depts.map(([n,s])=>row([n,s.total,s.audited,s.total-s.audited,pct428(s.audited,s.total).toFixed(1),money428(s.value)])))}<h3>3. ผลการตรวจรายบุคคล</h3>${table(['ผู้ตรวจ','ตรวจแล้ว','ปกติ','ชำรุด','ไม่พบ','อื่นๆ','สัดส่วน %'],d.people.map(p=>row([p.name,p.total,p.normal,p.damaged,p.lost,p.other,pct428(p.total,d.done).toFixed(1)])))}<p>สัดส่วนรายบุคคลคิดจากยอดตรวจรวม ไม่ใช่เป้าหมายที่ได้รับมอบหมาย นับผลล่าสุดต่อครุภัณฑ์ที่ยังไม่จำหน่ายตามข้อมูลรอบปีที่เลือก</p>`;
- document.body.classList.add('printing-exec428');
- try{if(document.fonts)await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.print();}finally{document.body.classList.remove('printing-exec428');}
+ const dialog=document.getElementById('reportDialog429');
+ document.getElementById('reportContent429').innerHTML=area.innerHTML;
+ if(!dialog.open){const link=document.getElementById('pdfLink429');if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);link.hidden=true;document.getElementById('pdfShare429').hidden=true;dialog.showModal();}
+ return true;
+}
+
+let pdfBusy429=false;
+async function downloadExecutivePDF(){
+ if(pdfBusy429)return;
+ if(!previewExecutive429())return;
+ const button=document.getElementById('pdfButton429');pdfBusy429=true;button.disabled=true;button.textContent='กำลังสร้าง PDF…';
+ try{
+  if(!window.jspdf?.jsPDF||!window.html2canvas)throw Error('โหลดเครื่องมือ PDF ไม่สำเร็จ กรุณาลองใหม่');
+  if(document.fonts)await document.fonts.ready;
+  const source=document.getElementById('reportContent429');
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const stage=document.createElement('div');stage.className='report429 pdfStage429';document.body.append(stage);
+  let y=12;
+  async function add(node){
+   stage.replaceChildren(node);
+   const canvas=await html2canvas(stage,{scale:2,backgroundColor:'#ffffff',logging:false});
+   const height=186*canvas.height/canvas.width;
+   if(height>273)throw Error('ข้อมูลบางรายการยาวเกินหนึ่งหน้า');
+   if(y+height>285){pdf.addPage();y=12;}
+   pdf.addImage(canvas.toDataURL('image/png'),'PNG',12,y,186,height);y+=height+2;
+  }
+  try{
+   for(const el of source.children){
+    if(el.tagName==='TABLE'){
+     const rows=[...el.tBodies[0].rows];
+     for(const row of rows.length?rows:[null]){
+      const t=el.cloneNode(false);t.append(el.tHead.cloneNode(true));const body=t.createTBody();if(row)body.append(row.cloneNode(true));await add(t);
+     }
+    }else await add(el.cloneNode(true));
+   }
+  }finally{stage.remove();}
+  const blob=pdf.output('blob'), name='Asset-Check-'+document.getElementById('auditYear').value+'.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  const url=URL.createObjectURL(blob), link=document.getElementById('pdfLink429');
+  if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);
+  link.dataset.url=url;link.href=url;link.download=name;link.hidden=false;
+  const share=document.getElementById('pdfShare429');share.hidden=!(navigator.canShare?.({files:[file]}));share.onclick=async()=>{try{await navigator.share({files:[file],title:name});}catch(e){if(e.name!=='AbortError')alert('ไม่สามารถแชร์ไฟล์ได้ กรุณาใช้ลิงก์ดาวน์โหลด');}};
+ }catch(e){alert(e.message||'สร้าง PDF ไม่สำเร็จ');}finally{pdfBusy429=false;button.disabled=false;button.textContent='สร้างไฟล์ PDF';}
 }
 
 function downloadExecutiveExcel() {
@@ -1154,7 +1195,6 @@ async function submitAuditOriginal416(e) {
   e.preventDefault();
   if (!['ใช้งานได้','ชำรุด','สูญหาย'].includes(document.getElementById('formStatus').value) || !document.getElementById('formHolder').value.trim() || !document.getElementById('formLocation').value.trim()) { Swal.fire('กรุณากรอกข้อมูลให้ครบ','','warning'); return; }
   const selectedYear = document.getElementById('auditYear').value;
-  try { await refreshCycles(); } catch(err) { Swal.fire("ข้อผิดพลาด",err.message,"error"); return; }
   if(document.getElementById("auditYear").value !== selectedYear || !auditCycles.some(r=>String(r.year)===selectedYear&&r.open)){Swal.fire("รอบตรวจปิดอยู่","กรุณาติดต่อ Admin","warning");return;}
   const assetName = document.getElementById('formAssetName').value;
   const assetCode = document.getElementById('formAssetCode').value;
@@ -1181,7 +1221,15 @@ async function submitAuditOriginal416(e) {
 
   if (json.status === 'success') {
     feedback416("success","Saved Successfully","บันทึกผลการตรวจเรียบร้อยแล้ว");
-    try{await fetchAssets();await loadAuditStatus();}catch(err){dataReady=false;Swal.fire("บันทึกสำเร็จ แต่โหลดข้อมูลใหม่ไม่สำเร็จ","กรุณาโหลดหน้าใหม่ก่อนตรวจต่อ","warning");return;}
+    // Backend has confirmed the write. Update only the affected record.
+    if(String(document.getElementById('auditYear').value)!==selectedYear || currentUser?.username!==payload.username)return;
+    const now=new Date().toISOString();
+    const asset=allAssets.find(a=>a.assetCode===assetCode);
+    auditedMap[assetCode]={year:selectedYear,assetCode,assetName,status:payload.status,holder:payload.holder,location:payload.location,note:payload.note,inspector:payload.inspector,auditDate:now,imageUrl:json.imageUrl||''};
+    if(asset)Object.assign(asset,{status:payload.status,rawStatus:payload.status,holder:payload.holder,location:payload.location,updatedBy:payload.inspector,updatedDate:now,...(json.imageUrl?{imageUrl:json.imageUrl}:{})});
+    const active=allAssets.filter(a=>a.status!=='จำหน่าย');
+    latestStats={total:active.length,audited:active.filter(a=>!!auditedMap[a.assetCode]).length};
+    updateSummaryCards();renderDashboardFilter();
     if(e.submitter?.id==="saveHome416")switchScreen("home");else await openScannerScreen();
   } else {
     Swal.fire('ผิดพลาด', json.message, 'error');
