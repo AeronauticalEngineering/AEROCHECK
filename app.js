@@ -654,7 +654,7 @@ function renderAdminDashboardLists(issueCount) {
 }
 
 function groupAssetsByDept(assets) {
-  const map = {};
+  const map = Object.create(null);
   assets.forEach(a => {
     const rawLoc = String(a.location || 'อื่นๆ').trim();
     const dept = rawLoc.split(/[\/,]/)[0].trim() || 'อื่นๆ';
@@ -664,8 +664,7 @@ function groupAssetsByDept(assets) {
     if (auditedMap[a.assetCode]) map[dept].audited++;
   });
   return Object.entries(map)
-    .sort((a, b) => b[1].total - a[1].total)
-    .slice(0, 5);
+    .sort((a, b) => b[1].total - a[1].total);
 }
 
 function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, damaged, lost) {
@@ -736,27 +735,34 @@ function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, d
   }
 }
 
-function renderExecAnalyticsScreen() {
-  const wrap = document.getElementById('execDeptBreakdownCards');
-  if (!wrap) return;
-  const activeAssets = allAssets.filter(a => a.status !== 'จำหน่าย');
-  const depts = groupAssetsByDept(activeAssets);
-  wrap.innerHTML = depts.map(([dept, s]) => {
-    const pct = s.total > 0 ? ((s.audited / s.total) * 100).toFixed(1) : 0;
-    return `
-      <div class="bg-slate-50 rounded-xl p-3 space-y-1.5">
-        <div class="flex justify-between font-semibold text-slate-800">
-          <span>${dept}</span>
-          <span class="text-blue-600">${pct}% (${s.audited}/${s.total})</span>
-        </div>
-        <div class="text-[11px] text-slate-500">มูลค่ารวม: ฿${s.value.toLocaleString('th-TH', { maximumFractionDigits: 0 })}</div>
-      </div>
-    `;
-  }).join('');
+function executiveData428(){
+ const assets=allAssets.filter(a=>a.status!=='จำหน่าย');
+ const counts={normal:0,damaged:0,lost:0,other:0,pending:0};
+ const people=new Map();
+ for(const a of assets){const g=auditGroup(a);counts[g]++;if(g==='pending')continue;
+ const name=String(auditedMap[a.assetCode]?.inspector??'').trim()||'ไม่ระบุผู้ตรวจสอบ';
+ if(!people.has(name))people.set(name,{name,total:0,normal:0,damaged:0,lost:0,other:0});
+ const p=people.get(name);p.total++;p[g]++;}
+ return {assets,counts,total:assets.length,done:assets.length-counts.pending,value:assets.reduce((s,a)=>s+(Number(a.price)||0),0),depts:groupAssetsByDept(assets),people:[...people.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'th'))};
 }
-
-function downloadExecutivePDF() {
-  window.print();
+function pct428(n,d){return d?100*n/d:0;}
+function money428(n){return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2});}
+function bar428(n,d,color='#2563eb'){const p=pct428(n,d);return `<div class="bar428" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.toFixed(1)}"><span style="width:${p}%;background:${color}"></span></div>`;}
+function renderExecAnalyticsScreen(){
+ const wrap=document.getElementById('execDeptBreakdownCards'), people=document.getElementById('execInspectors428');if(!wrap||!people)return;
+ if(!dataReady){wrap.textContent='ยังไม่มีข้อมูลพร้อมแสดง';people.textContent='';return;}
+ const d=executiveData428();
+ wrap.innerHTML=d.depts.map(([name,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(name)}</strong><strong class="text-blue-600">${pct428(s.audited,s.total).toFixed(1)}%</strong></div>${bar428(s.audited,s.total)}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div><div class="exec-line428 exec-value428"><span>มูลค่ารวม</span><strong>฿${money428(s.value)}</strong></div></article>`).join('')||'ไม่มีครุภัณฑ์';
+ people.innerHTML=`<div class="exec-line428 text-slate-500"><span>ผู้ตรวจที่ระบุชื่อ ${d.people.filter(p=>p.name!=='ไม่ระบุผู้ตรวจสอบ').length} คน</span><span>ตรวจแล้ว ${d.done} รายการ</span></div>`+ (d.people.map(p=>`<article class="exec-card428"><div class="exec-line428"><strong><i class="bi bi-person-circle"></i> ${escape44(p.name)}</strong><strong class="text-violet-700">${pct428(p.total,d.done).toFixed(1)}%</strong></div>${bar428(p.total,d.done,'#7c3aed')}<div class="text-slate-600">ตรวจแล้ว ${p.total} รายการ</div><div class="exec-status428">${[['ปกติ','normal','#059669','#ecfdf5'],['ชำรุด','damaged','#ea580c','#fff7ed'],['ไม่พบ','lost','#dc2626','#fef2f2']].map(([label,k,c,b])=>`<div style="color:${c};background:${b}"><strong>${p[k]}</strong>${label}</div>`).join('')}</div>${p.other?`<div>สถานะอื่น ${p.other} รายการ</div>`:''}</article>`).join('')||'<p>ยังไม่มีผลตรวจ</p>');
+}
+async function downloadExecutivePDF(){
+ if(currentUser?.role!=='exec'||!dataReady){Swal.fire('ข้อมูลยังไม่พร้อม','กรุณาโหลดข้อมูลให้เรียบร้อยก่อนพิมพ์','warning');return;}
+ const d=executiveData428(), c=d.counts, area=document.getElementById('execPrint428');
+ const row=(cells)=>'<tr>'+cells.map(x=>`<td>${escape44(x)}</td>`).join('')+'</tr>';
+ const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>`<th>${escape44(x)}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ area.innerHTML=`<header><h1>รายงานสรุปผลการตรวจสอบครุภัณฑ์</h1><h2>ประจำปี พ.ศ. ${escape44(document.getElementById('auditYear').value)}</h2><p>Asset Check • ${escape44(new Intl.DateTimeFormat('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date()))}</p></header><h3>1. ภาพรวม</h3><p>ทั้งหมด ${d.total} รายการ | ตรวจแล้ว ${d.done} | รอตรวจ ${c.pending} | ความคืบหน้า ${pct428(d.done,d.total).toFixed(1)}%</p>${bar428(d.done,d.total)}<p>มูลค่ารวม ฿${money428(d.value)}</p>${table(['ปกติ','ชำรุด','ไม่พบ','สถานะอื่น','รอตรวจ'],[row([c.normal,c.damaged,c.lost,c.other,c.pending])])}<h3>2. ความคืบหน้าแยกตามหน่วยงาน</h3>${table(['หน่วยงาน','ทั้งหมด','ตรวจแล้ว','รอตรวจ','%','มูลค่า (บาท)'],d.depts.map(([n,s])=>row([n,s.total,s.audited,s.total-s.audited,pct428(s.audited,s.total).toFixed(1),money428(s.value)])))}<h3>3. ผลการตรวจรายบุคคล</h3>${table(['ผู้ตรวจ','ตรวจแล้ว','ปกติ','ชำรุด','ไม่พบ','อื่นๆ','สัดส่วน %'],d.people.map(p=>row([p.name,p.total,p.normal,p.damaged,p.lost,p.other,pct428(p.total,d.done).toFixed(1)])))}<p>สัดส่วนรายบุคคลคิดจากยอดตรวจรวม ไม่ใช่เป้าหมายที่ได้รับมอบหมาย นับผลล่าสุดต่อครุภัณฑ์ที่ยังไม่จำหน่ายตามข้อมูลรอบปีที่เลือก</p>`;
+ document.body.classList.add('printing-exec428');
+ try{if(document.fonts)await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.print();}finally{document.body.classList.remove('printing-exec428');}
 }
 
 function downloadExecutiveExcel() {
