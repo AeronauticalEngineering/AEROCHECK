@@ -1198,7 +1198,7 @@ function showSuccessScreen(name, code) {
 
 function renderAssetListScreen(){renderRecords419('list');}
 function renderHistoryScreen(){renderRecords419('history');}
-function reset419(k){for(const id of [k+'Status419',k+'Location419',k==='list'?'listSearchInput':'historySearch419'])document.getElementById(id).value='';renderRecords419(k);}
+function reset419(k){for(const id of [k+'Status419',k+'Location419',k==='list'?'listSearchInput':'historySearch419'])document.getElementById(id).value='';if(k==='history')document.getElementById('historyInspector427').value='';renderRecords419(k);}
 function renderRecords419(k){
  const history=k==='history', el=id=>document.getElementById(id), wrap=el(history?'historyCards':'assetListCards');if(!wrap)return;
  const rows=history?Object.values(auditedMap).slice().sort((a,b)=>new Date(b.auditDate)-new Date(a.auditDate)):allAssets.filter(a=>a.status!=='จำหน่าย');
@@ -1207,10 +1207,18 @@ function renderRecords419(k){
  const status=el(k+'Status419'), group=a=>auditGroup(a), q=el(history?'historySearch419':'listSearchInput').value.trim().toLowerCase();
  const cards=history?[['','ตรวจแล้ว','clipboard-check','#2563eb','#eff6ff'],['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2']]:[['normal','ปกติ','check-circle','#059669','#ecfdf5'],['damaged','ชำรุด','exclamation-triangle','#c2410c','#fff7ed'],['lost','ไม่พบ','x-circle','#dc2626','#fef2f2'],['pending','รอตรวจ','clock','#475569','#e2e8f0']];
  const summary=el(k+'Summary419');summary.replaceChildren();for(const [key,label,icon,color,bg] of cards){const btn=document.createElement('button');btn.type='button';btn.style.color=color;btn.style.background=bg;btn.setAttribute('aria-pressed',String(status.value===key));btn.innerHTML=`<i class="bi bi-${icon}"></i><strong>${rows.filter(a=>!key||group(a)===key).length}</strong><span>${label}</span>`;btn.onclick=()=>{status.value=status.value===key?'':key;renderRecords419(k)};summary.append(btn);}
- const filtered=rows.filter(a=>(!status.value||group(a)===status.value)&&(!loc.value||String(a.location||'').trim()===loc.value)&&`${a.assetCode} ${a.assetName}`.toLowerCase().includes(q));
+ const showInspector=history&&currentUser?.role==='admin';
+ const inspector=el('historyInspector427');
+ const inspectorName=a=>String(a.inspector??'').trim();
+ if(history){
+   inspector.classList.toggle('hidden',!showInspector);
+   if(showInspector){const previous=inspector.value;const names=[...new Set(rows.map(inspectorName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));inspector.replaceChildren(new Option('ผู้ตรวจสอบทั้งหมด',''),...names.map(n=>new Option(n,'name:'+n)));if(rows.some(a=>!inspectorName(a)))inspector.add(new Option('ไม่ระบุผู้ตรวจสอบ','missing'));if([...inspector.options].some(o=>o.value===previous))inspector.value=previous;}
+   else inspector.value='';
+ }
+ const filtered=rows.filter(a=>(!showInspector||!inspector.value||(inspector.value==='missing'?!inspectorName(a):inspector.value==='name:'+inspectorName(a)))&&(!status.value||group(a)===status.value)&&(!loc.value||String(a.location||'').trim()===loc.value)&&`${a.assetCode} ${a.assetName}`.toLowerCase().includes(q));
  el(k+'Count419').textContent=`แสดง ${filtered.length} จาก ${rows.length} รายการ`;
  wrap.replaceChildren();if(!filtered.length){wrap.textContent='ไม่พบรายการตามเงื่อนไข';return;}
- for(const a of filtered){const state=getAssetAuditStatus(a.assetCode,history?'':a.status),card=document.createElement(history?'div':'button');if(!history){card.type='button';card.onclick=()=>openInspectScreen(a.assetCode);}card.className='w-full text-left bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2';const d=new Date(a.auditDate);const date=history&&a.auditDate&&!isNaN(d)?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(d):'';card.innerHTML=`<div class="min-w-0"><div class="text-sm font-semibold text-slate-900 break-words">${escape44(a.assetName)}</div><div class="text-xs text-slate-500 break-words">${escape44(a.assetCode)}</div>${a.location?`<div class="text-xs text-slate-500">${escape44(a.location)}</div>`:''}${date?`<div class="text-xs text-slate-500">${escape44(date)} น.</div>`:''}</div><span class="text-[10px] font-semibold px-2 py-1 rounded-full flex-shrink-0 ${state.color}">${state.label}</span>`;wrap.append(card);}
+ for(const a of filtered){const state=getAssetAuditStatus(a.assetCode,history?'':a.status),card=document.createElement(history?'div':'button');if(!history){card.type='button';card.onclick=()=>openInspectScreen(a.assetCode);}card.className='w-full text-left bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2';const d=new Date(a.auditDate);const date=history&&a.auditDate&&!isNaN(d)?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(d):'';card.innerHTML=`<div class="min-w-0"><div class="text-sm font-semibold text-slate-900 break-words">${escape44(a.assetName)}</div><div class="text-xs text-slate-500 break-words">${escape44(a.assetCode)}</div>${a.location?`<div class="text-xs text-slate-500">${escape44(a.location)}</div>`:''}${date?`<div class="text-xs text-slate-500">${escape44(date)} น.</div>`:''}${showInspector?`<div class="inspector427"><i class="bi bi-person-circle" aria-hidden="true"></i><span>ผู้ตรวจสอบ: <strong>${escape44(inspectorName(a)||'ไม่ระบุผู้ตรวจสอบ')}</strong></span></div>`:''}</div><span class="text-[10px] font-semibold px-2 py-1 rounded-full flex-shrink-0 ${state.color}">${state.label}</span>`;wrap.append(card);}
 }
 
 function renderAdminTable() {
