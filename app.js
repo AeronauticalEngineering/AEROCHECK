@@ -56,7 +56,6 @@ let activeScreen = "home", dashboardFilter = "", dashboardLimit = 30, loadingDep
 let loadingPercent = 0;
 function loadingProgress(percent, message) {
   loadingPercent = Math.max(loadingPercent, Math.min(100, Math.max(0, Number(percent) || 0)));
-  document.getElementById('loadingTrack45').style.setProperty('--road-progress', loadingPercent + '%');
   document.getElementById('loadingPercent45').textContent = loadingPercent + '%';
   document.getElementById('loadingBar45').style.width = loadingPercent + '%';
   document.getElementById('loadingTrack45').setAttribute('aria-valuenow', loadingPercent);
