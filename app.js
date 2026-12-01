@@ -797,7 +797,9 @@ async function adminApi(action, fields={}) {
 }
 let auditCycles=[];
 async function refreshCycles(initial=false){
-  const j=await adminApi('getCycles'); auditCycles=j.data;
+  const j=await adminApi('getCycles'); applyCycles438(j.data,initial);
+}
+function applyCycles438(data,initial=false){auditCycles=data;
   const el=document.getElementById('auditYear'), old=el.value;
   el.replaceChildren();
   const visible=currentUser?.role==='user'?auditCycles.filter(r=>r.open):auditCycles;
@@ -811,10 +813,10 @@ let cycleBusy47=false, cycleOriginal47=null;
 const cy47=id=>document.getElementById(id);
 function openAuditCycleModal(){if(currentUser?.role!=='admin')return;switchScreen('cycles');renderCycles47();refreshCyclePage47();}
 async function refreshCyclePage47(){if(cycleBusy47||currentUser?.role!=='admin')return;cycleBusy47=true;loadingStart();loadingProgress(25,'กำลังโหลดรอบตรวจ');try{await refreshCycles();renderCycles47();loadingProgress(100,'โหลดข้อมูลเรียบร้อย');cy47('cyError').textContent='';}catch(e){cy47('cyError').textContent=e.message;}finally{cycleBusy47=false;loadingEnd();}}
-function renderCycles47(){const q=cy47('cySearch').value.trim(), f=cy47('cyFilter').value;cy47('cyTotal').textContent=auditCycles.length;cy47('cyOpen').textContent=auditCycles.filter(x=>x.open).length;cy47('cyClosed').textContent=auditCycles.filter(x=>!x.open).length;const rows=auditCycles.filter(x=>String(x.year).includes(q)&&(!f||(f==='open')===x.open)).sort((a,b)=>b.year-a.year);cy47('cyList').innerHTML=rows.map(x=>`<article class="bg-white border rounded-2xl p-4 flex items-center gap-3"><span class="w-12 h-12 rounded-xl flex items-center justify-center ${x.open?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}"><i class="bi bi-calendar-${x.open?'check':'x'} text-xl"></i></span><div class="flex-1"><div class="font-bold">ปี พ.ศ. ${Number(x.year)}</div><span class="text-xs ${x.open?'text-emerald-700':'text-slate-500'}">${x.open?'เปิดรอบตรวจ':'ปิดรอบตรวจ'}</span></div><button type="button" onclick="editCycle47(${Number(x.year)})" class="border rounded-xl px-3 py-2 text-violet-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button></article>`).join('')||'<p class="text-center text-slate-500 p-6">ไม่พบรอบตรวจ</p>';}
+function renderCycles47(){const q=cy47('cySearch').value.trim(), f=cy47('cyFilter').value;cy47('cyTotal').textContent=auditCycles.length;cy47('cyOpen').textContent=auditCycles.filter(x=>x.open).length;cy47('cyClosed').textContent=auditCycles.filter(x=>!x.open).length;const rows=auditCycles.filter(x=>String(x.year).includes(q)&&(!f||(f==='open')===x.open)).sort((a,b)=>b.year-a.year);cy47('cyList').innerHTML=rows.map(x=>`<article class="bg-white border rounded-2xl p-4 flex items-center gap-3"><span class="w-12 h-12 rounded-xl flex items-center justify-center ${x.open?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}"><i class="bi bi-calendar-${x.open?'check':'x'} text-xl"></i></span><div class="flex-1"><div class="font-bold">ปี พ.ศ. ${Number(x.year)}</div><span class="text-xs ${x.open?'text-emerald-700':'text-slate-500'}">${x.open?'เปิดรอบตรวจ':'ปิดรอบตรวจ'}</span></div><button type="button" onclick="editCycle47(${Number(x.year)})" class="border rounded-xl px-3 py-2 text-violet-700 text-sm"><i class="bi bi-pencil-square"></i> แก้ไข</button>${!x.open?`<button type="button" class="border rounded-xl px-3 py-2 text-red-600" onclick="deleteCycleUI438(${Number(x.year)})" aria-label="ลบรอบตรวจ"><i class="bi bi-trash"></i></button>`:""}</article>`).join('')||'<p class="text-center text-slate-500 p-6">ไม่พบรอบตรวจ</p>';}
 function editCycle47(year=null){if(cycleBusy47||currentUser?.role!=='admin')return;cycleOriginal47=year;const x=auditCycles.find(r=>Number(r.year)===year);cy47('cyTitle').textContent=x?'แก้ไขรอบตรวจ':'เพิ่มรอบตรวจใหม่';cy47('cyYear').value=x?x.year:new Date().getFullYear()+543;cy47('cyYear').readOnly=!!x;cy47('cyStatus').value=x&&!x.open?'closed':'open';cy47('cyFormError').textContent='';cy47('cyDialog').showModal();}
 function closeCycle47(){if(!cycleBusy47)cy47('cyDialog').close();}
-async function saveCycle47(e){e.preventDefault();if(cycleBusy47||currentUser?.role!=='admin')return;const year=Number(cy47('cyYear').value),open=cy47('cyStatus').value==='open';if(!Number.isInteger(year)||year<2500||year>2700||(cycleOriginal47===null&&auditCycles.some(x=>Number(x.year)===year))){cy47('cyFormError').textContent='ปีไม่ถูกต้องหรือมีรอบตรวจปีนี้แล้ว';return;}cycleBusy47=true;cy47('cySave').disabled=true;cy47('cySave').textContent='กำลังบันทึก...';try{await adminApi('saveCycle',{year,open});cy47('cyDialog').close();await refreshCycles();renderCycles47();await loadAuditStatus();cy47('cyNotice').textContent='บันทึกข้อมูลเรียบร้อย';}catch(e){cy47(cy47('cyDialog').open?'cyFormError':'cyError').textContent=e.message;}finally{cycleBusy47=false;cy47('cySave').disabled=false;cy47('cySave').textContent='บันทึกข้อมูล';}}
+async function saveCycle47(e){e.preventDefault();if(cycleBusy47||currentUser?.role!=='admin')return;const year=Number(cy47('cyYear').value),open=cy47('cyStatus').value==='open';if(!Number.isInteger(year)||year<2500||year>2700||(cycleOriginal47===null&&auditCycles.some(x=>Number(x.year)===year))){cy47('cyFormError').textContent='ปีไม่ถูกต้องหรือมีรอบตรวจปีนี้แล้ว';return;}cycleBusy47=true;cy47('cySave').disabled=true;cy47('cySave').textContent='กำลังบันทึก...';try{const before=document.getElementById('auditYear').value;const j=await adminApi('saveCycle',{year,open});applyCycles438(j.data);renderCycles47();if(before!==document.getElementById('auditYear').value){await loadAuditStatus();}cy47('cyDialog').close();cy47('cyNotice').textContent='บันทึกข้อมูลเรียบร้อย';}catch(e){cy47(cy47('cyDialog').open?'cyFormError':'cyError').textContent=e.message;}finally{cycleBusy47=false;cy47('cySave').disabled=false;cy47('cySave').textContent='บันทึกข้อมูล';}}
 let umCache = null, umPage = 1, umBusy = false, umOriginal = '', umRequest = null;
 const um = id => document.getElementById(id);
 const umRoleLabel = r => ({admin:'Administrator',user:'User',exec:'Executive'})[r] || r;
@@ -1184,7 +1186,6 @@ async function submitAuditOriginal416(e) {
   e.preventDefault();
   if (!['ใช้งานได้','ชำรุด','สูญหาย'].includes(document.getElementById('formStatus').value) || !document.getElementById('formHolder').value.trim() || !document.getElementById('formLocation').value.trim()) { Swal.fire('กรุณากรอกข้อมูลให้ครบ','','warning'); return; }
   const selectedYear = document.getElementById('auditYear').value;
-  await refreshCycles();
   if(document.getElementById("auditYear").value !== selectedYear || !auditCycles.some(r=>String(r.year)===selectedYear&&r.open)){Swal.fire("รอบตรวจปิดอยู่","กรุณาติดต่อ Admin","warning");return;}
   const assetName = document.getElementById('formAssetName').value;
   const assetCode = document.getElementById('formAssetCode').value;
@@ -1309,7 +1310,7 @@ async function openAdminModal(mode,index=null) {
   if(masterOpening48)return;
   masterOpening48=true; const actor=currentUser;
   try {
-    Swal.fire({title:'กำลังโหลดตัวเลือก...',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
+    sync438('กำลังโหลดตัวเลือก','กำลังเตรียมข้อมูลสำหรับแบบฟอร์ม');
     master48=(await adminApi('getMasterData')).data;
     Swal.close();
   }catch(err){Swal.fire('โหลด MasterData ไม่สำเร็จ',err.message,'error');return;}
@@ -1337,9 +1338,9 @@ async function saveAdminAsset(e){
     for(const [key,id] of Object.entries({mode:'admMode',rowIndex:'admRowIndex',id:'admId',originalCode:'admOriginalCode',assetCode:'admCode',acquireDate:'admAcquireDate',assetName:'admName',price:'admPrice',location:'admLocation',holder:'admHolder',status:'admStatus',note:'admNote',mainCategory:'admMainCategory',subCategory:'admSubCategory',budget:'admBudget'}))payload[key]=admEl(id).value.trim();
     if(payload.status==='จำหน่าย'){const r=await Swal.fire({title:'ยืนยันจำหน่ายครุภัณฑ์?',icon:'warning',showCancelButton:true,confirmButtonText:'ยืนยัน',cancelButtonText:'ยกเลิก'});if(!r.isConfirmed)return;}
     const f=admEl('admImageFile').files[0];if(f){if(f.size>5*1024*1024 || !['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('ไฟล์รูปไม่ถูกต้อง');payload.imageBase64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});}
-    Swal.fire({title:'กำลังบันทึก...',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
+    sync438('กำลังบันทึกข้อมูล','กำลังอัปเดตทะเบียนครุภัณฑ์');
     const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(payload)});const json=await res.json();if(json.status!=='success')throw Error(json.message);
-    closeAdminModal();await fetchAssets();await loadAuditStatus();Swal.fire('สำเร็จ',json.message,'success');
+    if(!json.asset)throw Error('กรุณาอัปเดต Backend เป็น V4.38 แล้วโหลดข้อมูลใหม่');const idx=allAssets.findIndex(a=>String(a.id)===String(json.asset.id));if(idx<0)allAssets.push(json.asset);else allAssets[idx]=json.asset;repaint438();closeAdminModal();Swal.fire('สำเร็จ',json.message,'success');
   }catch(err){Swal.fire('ผิดพลาด',err.message||String(err),'error');}finally{btn.disabled=false;}
 }
 
@@ -1563,3 +1564,7 @@ function renderInspectionPhoto437(code){
  showAssetImage(document.getElementById('inspectionPhoto437'),null,document.getElementById('inspectionPhotoLabel437'),null,log?.imageUrl||'', 'รูปผลตรวจที่บันทึกแล้ว');
  if(!log?.imageUrl)document.getElementById('inspectionPhotoLabel437').textContent=log?'ไม่มีรูปผลตรวจในปีนี้':'ยังไม่มีรูปผลตรวจในปีนี้';
 }
+
+function sync438(title,message){Swal.fire({title,html:'<div class="sync433-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></div><div role="status">'+escape44(message)+'</div><div class="sync433-track"><span></span></div><small>กรุณารอสักครู่...</small>',customClass:{popup:'sync433-popup',title:'sync433-title',htmlContainer:'sync433-html'},showConfirmButton:false,allowOutsideClick:false,allowEscapeKey:false});}
+function repaint438(){const active=allAssets.filter(a=>a.status!=='จำหน่าย');latestStats={total:active.length,audited:active.filter(a=>!!auditedMap[a.assetCode]).length};updateSummaryCards();renderDashboardFilter();if(activeScreen==='admin')renderAdminTable();if(activeScreen==='list')renderAssetListScreen();if(activeScreen==='history')renderHistoryScreen();if(activeScreen==='exec-analytics')renderExecAnalyticsScreen();}
+async function deleteCycleUI438(year){if(cycleBusy47||currentUser?.role!=='admin')return;cycleBusy47=true;try{const r=await Swal.fire({title:'ลบรอบตรวจปี '+year+'?',text:'ลบได้เฉพาะรอบที่ปิดและไม่มีประวัติการตรวจ',icon:'warning',showCancelButton:true,confirmButtonText:'ยืนยันการลบ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#dc2626'});if(!r.isConfirmed)return;sync438('กำลังลบรอบตรวจ','กำลังตรวจสอบประวัติและบันทึกข้อมูล');const before=document.getElementById('auditYear').value;const j=await adminApi('deleteCycle',{year});applyCycles438(j.data);renderCycles47();if(before!==document.getElementById('auditYear').value)await loadAuditStatus();Swal.close();cy47('cyNotice').textContent='ลบรอบตรวจเรียบร้อย';}catch(e){Swal.fire('ไม่สามารถลบรอบตรวจ',e.message,'error');}finally{cycleBusy47=false;}}
