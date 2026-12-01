@@ -1083,7 +1083,7 @@ function updateInspectBadge() {
 function updateAuditSubmit() {
   const form = document.getElementById('auditForm');
   const valid = ['ใช้งานได้','ชำรุด','สูญหาย'].includes(document.getElementById('formStatus').value) && document.getElementById('formHolder').value.trim() && document.getElementById('formLocation').value.trim();
-  form.querySelectorAll('button[type="submit"]').forEach(b=>b.disabled=!valid||saving416);
+  Array.from(form.elements).filter(b=>b.tagName==='BUTTON' && b.type==='submit').forEach(b=>b.disabled=!valid||saving416);
 }
 
 function openInspectScreen(code) {
@@ -1193,13 +1193,13 @@ async function submitAuditOriginal416(e) {
     imageBase64: compressedImageBase64
   };
 
-  Swal.fire({ title: 'Syncing Data', text:'กำลังส่งข้อมูลไปยังฐานข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  Swal.fire({title:'กำลังบันทึกข้อมูล',html:'<div class="sync433-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></div><div role="status">กำลังส่งผลการตรวจไปยังฐานข้อมูล</div><div class="sync433-track" aria-hidden="true"><span></span></div><small>กรุณารอสักครู่...</small>',customClass:{popup:'sync433-popup',title:'sync433-title',htmlContainer:'sync433-html'},showConfirmButton:false,allowOutsideClick:false,allowEscapeKey:false});
   const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
   const json = await res.json();
   Swal.close();
 
   if (json.status === 'success') {
-    feedback416("success","Saved Successfully","บันทึกผลการตรวจเรียบร้อยแล้ว");
+    feedback416("success","บันทึกสำเร็จ","บันทึกผลการตรวจเรียบร้อยแล้ว");
     // Backend has confirmed the write. Update only the affected record.
     if(String(document.getElementById('auditYear').value)!==selectedYear || currentUser?.username!==payload.username)return;
     const now=new Date().toISOString();
@@ -1509,3 +1509,16 @@ function status432(c,total){const rows=[['ปกติ','normal','#059669'],['�
 function dept432(rows,metric,sort){const val=s=>metric==='value'?s.value:metric==='pending'?s.total-s.audited:pct428(s.audited,s.total);const max=metric==='progress'?100:Math.max(1,...rows.map(([,s])=>val(s)));return [...rows].sort((a,b)=>(sort==='asc'?1:-1)*(val(a[1])-val(b[1]))).map(([n,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(n)}</strong><strong class="text-violet-700">${metric==='value'?'฿'+money428(s.value):metric==='pending'?val(s)+' รายการ':val(s).toFixed(1)+'%'}</strong></div>${bar428(val(s),max,metric==='value'?'#be185d':'#7c3aed')}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div></article>`).join('')||'ไม่มีข้อมูล';}
 function value432(d){const colors=['#7c3aed','#db2777','#a78bfa','#c4b5fd','#f9a8d4'];let pos=0;const rows=[...d.depts].sort((a,b)=>b[1].value-a[1].value);const top=rows.slice(0,4);if(rows.length>4)top.push(['อื่นๆ รวม', {value:rows.slice(4).reduce((n,[,s])=>n+s.value,0)}]);const stops=top.map(([,s],i)=>{const start=pos;pos+=pct428(s.value,d.value);return `${colors[i]} ${start}% ${pos}%`;});return `<div class="ex-value432"><div class="ex-ring432" style="background:${d.value>0?'conic-gradient('+stops.join(',')+')':'#ede9fe'}"><div>มูลค่ารวม</div></div><div><strong>฿${money428(d.value)}</strong>${top.map(([n,s],i)=>`<div class="ex-value-row432"><span style="color:${colors[i]}">●</span> ${escape44(n)} <b>${pct428(s.value,d.value).toFixed(1)}%</b></div>`).join('')}</div></div>`;}
 function trend432(d){const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});const key=date=>{const p=Object.fromEntries(fmt.formatToParts(date).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;};const counts={};let invalid=0;for(const a of d.assets){const l=auditedMap[a.assetCode];if(!l)continue;const date=new Date(l.auditDate);if(!l.auditDate||!Number.isFinite(+date)){invalid++;continue;}const k=key(date);counts[k]=(counts[k]||0)+1;}const dates=Object.keys(counts).sort();if(!dates.length)return 'ไม่มีวันที่ตรวจที่อ่านได้';const end=new Date(dates[dates.length-1]+'T12:00:00+07:00');const days=Array.from({length:7},(_,i)=>key(new Date(+end-(6-i)*86400000)));const cumulative=document.getElementById('execTrendMode432').value==='cumulative';const vals=days.map(k=>cumulative?Object.entries(counts).reduce((n,[day,v])=>n+(day<=k?v:0),0):counts[k]||0);const max=Math.max(1,...vals);return `<div class="ex-trend432">${days.map((k,i)=>`<div><b>${vals[i]}</b><div class="ex-col432"><span style="height:${vals[i]/max*100}%"></span></div><small>${k.slice(8)}/${k.slice(5,7)}</small></div>`).join('')}</div><p class="text-xs text-slate-500">7 วันสิ้นสุดวันที่ตรวจล่าสุด • อิงผลล่าสุดต่อครุภัณฑ์ ไม่ใช่ประวัติการสแกนทั้งหมด${invalid?' • ไม่ทราบวันที่ '+invalid+' รายการ':''}</p>`;}
+
+// V4.34: keep the inspection action immediately below the actual header height.
+(function setupAuditStickyHeader434(){
+  function init(){
+    const header=document.getElementById('mainHeader');
+    if(!header)return;
+    const update=()=>{const height=header.getBoundingClientRect().height;if(height>0)document.documentElement.style.setProperty('--audit-header-height',Math.ceil(height)+'px');};
+    update();
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(update).observe(header);
+    window.addEventListener('resize',update);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
