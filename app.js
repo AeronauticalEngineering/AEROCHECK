@@ -16,7 +16,7 @@ function assetImageCandidates(value) {
     return [u.href];
   } catch (_) { return []; }
 }
-function showAssetImage(img, placeholder, label, link, value) {
+function showAssetImage(img, placeholder, label, link, value, loadedLabel='รูปภาพในทะเบียน') {
   const urls = assetImageCandidates(value);
   let index = 0;
   img.onload = img.onerror = null;
@@ -29,7 +29,7 @@ function showAssetImage(img, placeholder, label, link, value) {
   if (!urls.length) return;
   img.onload = () => {
     img.classList.remove('hidden'); placeholder?.classList.add('hidden');
-    if (label) label.textContent = 'รูปภาพในทะเบียน';
+    if (label) label.textContent = loadedLabel;
   };
   img.onerror = () => {
     if (++index < urls.length) { img.src = urls[index]; return; }
@@ -563,7 +563,7 @@ async function loadAuditStatus() {
       if(activeScreen === "list") renderAssetListScreen();
       if(activeScreen === "exec-analytics") renderExecAnalyticsScreen();
       renderDashboardFilter();
-      if (document.getElementById('formAssetCode').value) updateInspectBadge();
+      if (document.getElementById('formAssetCode').value) { updateInspectBadge(); if(activeScreen==='inspect')renderInspectionPhoto437(document.getElementById('formAssetCode').value); }
       loadingProgress(100, 'โหลดข้อมูลเรียบร้อย');
     } else throw Error(json.message || "โหลดผลตรวจไม่สำเร็จ");
   } catch (err) { if(seq===reportSequence) { auditedMap={}; dataReady=false; Swal.fire("โหลดผลตรวจไม่สำเร็จ",err.message,"error"); } throw err; } finally { loadingEnd(); }
@@ -800,10 +800,12 @@ async function refreshCycles(initial=false){
   const j=await adminApi('getCycles'); auditCycles=j.data;
   const el=document.getElementById('auditYear'), old=el.value;
   el.replaceChildren();
-  for(const r of auditCycles){const o=new Option('ปี '+r.year+(r.open?' • เปิด':' • ปิด'),r.year);el.add(o);}
+  const visible=currentUser?.role==='user'?auditCycles.filter(r=>r.open):auditCycles;
+  for(const r of visible){const o=new Option('ปี '+r.year+(currentUser?.role==='user'?'':(r.open?' • เปิด':' • ปิด')),r.year);el.add(o);}
   const preferred=initial?auditCycles.find(r=>r.open)?.year:old;
-  if(auditCycles.some(r=>String(r.year)===String(preferred)))el.value=preferred;
-  if(!auditCycles.length)el.add(new Option('ยังไม่มีรอบตรวจ',''));
+  if(visible.some(r=>String(r.year)===String(preferred)))el.value=preferred;
+  if(!visible.length)el.add(new Option('ไม่มีรอบตรวจที่เปิด',''));
+  el.disabled=!visible.length;
 }
 let cycleBusy47=false, cycleOriginal47=null;
 const cy47=id=>document.getElementById(id);
@@ -1089,6 +1091,7 @@ function updateAuditSubmit() {
 }
 
 function openInspectScreen(code) {
+  if(!auditCycles.some(r=>r.open&&String(r.year)===document.getElementById('auditYear').value)){Swal.fire('ไม่มีรอบตรวจที่เปิด','กรุณาติดต่อ Admin','warning');return;}
   if(!dataReady || loadingDepth){return;}
   const targetNorm = normalizeAssetCode(code);
   const asset = allAssets.find(a => normalizeAssetCode(a.assetCode) === targetNorm);
@@ -1105,7 +1108,7 @@ function openInspectScreen(code) {
 
   const imgEl = document.getElementById('dispAssetImage');
   const phEl = document.getElementById('dispAssetPlaceholder');
-  const imgUrl = auditedMap[asset.assetCode]?.imageUrl || asset.imageUrl;
+  const imgUrl = asset.imageUrl;
   showAssetImage(imgEl, phEl, document.getElementById('dispImageStatus'), document.getElementById('dispImageLink'), imgUrl);
 
   document.getElementById('formAssetCode').value = asset.assetCode;
@@ -1121,6 +1124,7 @@ function openInspectScreen(code) {
   document.getElementById('formImage').value = '';
   document.getElementById('imagePreview').classList.add('hidden');
   compressedImageBase64 = '';
+  renderInspectionPhoto437(asset.assetCode);
 
   updateInspectBadge();
   const previousStatus = auditedMap[asset.assetCode]?.status;
@@ -1180,6 +1184,7 @@ async function submitAuditOriginal416(e) {
   e.preventDefault();
   if (!['ใช้งานได้','ชำรุด','สูญหาย'].includes(document.getElementById('formStatus').value) || !document.getElementById('formHolder').value.trim() || !document.getElementById('formLocation').value.trim()) { Swal.fire('กรุณากรอกข้อมูลให้ครบ','','warning'); return; }
   const selectedYear = document.getElementById('auditYear').value;
+  await refreshCycles();
   if(document.getElementById("auditYear").value !== selectedYear || !auditCycles.some(r=>String(r.year)===selectedYear&&r.open)){Swal.fire("รอบตรวจปิดอยู่","กรุณาติดต่อ Admin","warning");return;}
   const assetName = document.getElementById('formAssetName').value;
   const assetCode = document.getElementById('formAssetCode').value;
@@ -1211,7 +1216,7 @@ async function submitAuditOriginal416(e) {
     const now=new Date().toISOString();
     const asset=allAssets.find(a=>a.assetCode===assetCode);
     auditedMap[assetCode]={year:selectedYear,assetCode,assetName,status:payload.status,holder:payload.holder,location:payload.location,note:payload.note,inspector:payload.inspector,auditDate:now,imageUrl:json.imageUrl||''};
-    if(asset)Object.assign(asset,{status:payload.status,rawStatus:payload.status,holder:payload.holder,location:payload.location,updatedBy:payload.inspector,updatedDate:now,...(json.imageUrl?{imageUrl:json.imageUrl}:{})});
+    if(asset)Object.assign(asset,{status:payload.status,rawStatus:payload.status,holder:payload.holder,location:payload.location,updatedBy:payload.inspector,updatedDate:now});
     const active=allAssets.filter(a=>a.status!=='จำหน่าย');
     latestStats={total:active.length,audited:active.filter(a=>!!auditedMap[a.assetCode]).length};
     updateSummaryCards();renderDashboardFilter();
@@ -1550,3 +1555,11 @@ function toggleNote435(){
 function closeNote436(save){const m=document.getElementById('noteModal436');if(m.hidden)return;const d=document.getElementById('noteDraft436');if(save){document.getElementById('formNote').value=d.value.trim();renderNote436();}document.activeElement?.blur();m.hidden=true;document.body.classList.remove('noteOpen436');document.getElementById('appContainer').inert=false;const b=document.getElementById('noteToggle435');b.setAttribute('aria-expanded','false');b.focus({preventScroll:true});}
 window.addEventListener('resize',resizeNote436);if(window.visualViewport){window.visualViewport.addEventListener('resize',resizeNote436);window.visualViewport.addEventListener('scroll',resizeNote436);}
 document.addEventListener('keydown',e=>{const m=document.getElementById('noteModal436');if(!m||m.hidden)return;if(e.key==='Escape'){e.preventDefault();closeNote436(false);}if(e.key==='Tab'){const nodes=[...m.querySelectorAll('button,textarea')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+
+function renderInspectionPhoto437(code){
+ const year=document.getElementById('auditYear').value;
+ document.getElementById('inspectionYear437').textContent=year?'ปี '+year:'ไม่มีรอบตรวจ';
+ const log=auditedMap[code];
+ showAssetImage(document.getElementById('inspectionPhoto437'),null,document.getElementById('inspectionPhotoLabel437'),null,log?.imageUrl||'', 'รูปผลตรวจที่บันทึกแล้ว');
+ if(!log?.imageUrl)document.getElementById('inspectionPhotoLabel437').textContent=log?'ไม่มีรูปผลตรวจในปีนี้':'ยังไม่มีรูปผลตรวจในปีนี้';
+}
