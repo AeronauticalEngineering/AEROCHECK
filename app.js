@@ -674,10 +674,10 @@ function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, d
     execDonutChartInstance = new Chart(donutCtx, {
       type: 'doughnut',
       data: {
-        labels: ['ปกติ', 'ชำรุด', 'ไม่พบ', 'รอตรวจ'],
+        labels: ['ตรวจแล้ว', 'รอตรวจ'],
         datasets: [{
-          data: [normal, damaged, lost, pending],
-          backgroundColor: ['#10b981', '#f97316', '#ef4444', '#e2e8f0'],
+          data: [audited, pending],
+          backgroundColor: ['#7c3aed', '#ede9fe'],
           borderWidth: 0
         }]
       },
@@ -690,34 +690,10 @@ function renderExecutiveChartsAndNotes(activeAssets, audited, pending, normal, d
     });
   }
 
-  const topDepts = groupAssetsByDept(activeAssets);
-  const deptCtx = document.getElementById('execDeptChart');
-  if (deptCtx && typeof Chart !== 'undefined') {
-    if (execDeptChartInstance) execDeptChartInstance.destroy();
-    execDeptChartInstance = new Chart(deptCtx, {
-      type: 'bar',
-      data: {
-        labels: topDepts.map(([d]) => d),
-        datasets: [{
-          label: 'ความคืบหน้า (%)',
-          data: topDepts.map(([, s]) => (s.total > 0 ? Math.round((s.audited / s.total) * 100) : 0)),
-          backgroundColor: '#6d28d9',
-          borderRadius: 8,
-          maxBarThickness: 24
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: { beginAtZero: true, max: 100, ticks: { callback: v => `${v}%`, font: { size: 10 } } },
-          x: { ticks: { font: { size: 10 } } }
-        },
-        plugins: { legend: { display: false } }
-      }
-    });
-  }
-
+  const d432=executiveData428();
+  document.getElementById('execRatio432').textContent=`ตรวจแล้ว ${audited} / ${activeAssets.length} รายการ`;
+  document.getElementById('execStatus432').innerHTML=status432(d432.counts,audited);
+  document.getElementById('execOverviewDept432').innerHTML=dept432(d432.depts,'progress','desc');
   const notesEl = document.getElementById('execFollowUpList');
   if (notesEl) {
     const notes = [];
@@ -752,8 +728,11 @@ function renderExecAnalyticsScreen(){
  const wrap=document.getElementById('execDeptBreakdownCards'), people=document.getElementById('execInspectors428');if(!wrap||!people)return;
  if(!dataReady){wrap.textContent='ยังไม่มีข้อมูลพร้อมแสดง';people.textContent='';return;}
  const d=executiveData428();
- wrap.innerHTML=d.depts.map(([name,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(name)}</strong><strong class="text-violet-600">${pct428(s.audited,s.total).toFixed(1)}%</strong></div>${bar428(s.audited,s.total)}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div><div class="exec-line428 exec-value428"><span>มูลค่ารวม</span><strong>฿${money428(s.value)}</strong></div></article>`).join('')||'ไม่มีครุภัณฑ์';
- people.innerHTML=`<div class="exec-line428 text-slate-500"><span>ผู้ตรวจที่ระบุชื่อ ${d.people.filter(p=>p.name!=='ไม่ระบุผู้ตรวจสอบ').length} คน</span><span>ตรวจแล้ว ${d.done} รายการ</span></div>`+ (d.people.map(p=>`<article class="exec-card428"><div class="exec-line428"><strong><i class="bi bi-person-circle"></i> ${escape44(p.name)}</strong><strong class="text-violet-700">${pct428(p.total,d.done).toFixed(1)}%</strong></div>${bar428(p.total,d.done,'#7c3aed')}<div class="text-slate-600">ตรวจแล้ว ${p.total} รายการ</div><div class="exec-status428">${[['ปกติ','normal','#059669','#ecfdf5'],['ชำรุด','damaged','#ea580c','#fff7ed'],['ไม่พบ','lost','#dc2626','#fef2f2']].map(([label,k,c,b])=>`<div style="color:${c};background:${b}"><strong>${p[k]}</strong>${label}</div>`).join('')}</div>${p.other?`<div>สถานะอื่น ${p.other} รายการ</div>`:''}</article>`).join('')||'<p>ยังไม่มีผลตรวจ</p>');
+ wrap.innerHTML=dept432(d.depts,document.getElementById('execMetric432').value,document.getElementById('execSort432').value);
+ document.getElementById('execValue432').innerHTML=value432(d);
+ document.getElementById('execTrend432').innerHTML=trend432(d);
+
+ people.innerHTML=`<div class="exec-line428 text-slate-500"><span>ผู้ตรวจที่ระบุชื่อ ${d.people.filter(p=>p.name!=='ไม่ระบุผู้ตรวจสอบ').length} คน</span><span>ตรวจแล้ว ${d.done} รายการ</span></div>`+ (d.people.map(p=>`<article class="exec-card428"><div class="exec-line428"><strong><i class="bi bi-person-circle"></i> ${escape44(p.name)}</strong><strong class="text-violet-700">${p.total} รายการ</strong></div>${status432(p,p.total)}<div class="text-slate-600">สัดส่วนยอดตรวจรวม ${pct428(p.total,d.done).toFixed(1)}%</div><div class="exec-status428">${[['ปกติ','normal','#059669','#ecfdf5'],['ชำรุด','damaged','#ea580c','#fff7ed'],['ไม่พบ','lost','#dc2626','#fef2f2']].map(([label,k,c,b])=>`<div style="color:${c};background:${b}"><strong>${p[k]}</strong>${label}</div>`).join('')}</div>${p.other?`<div>สถานะอื่น ${p.other} รายการ</div>`:''}</article>`).join('')||'<p>ยังไม่มีผลตรวจ</p>');
 }
 function previewExecutive429(){
  if(currentUser?.role!=='exec'||!dataReady){Swal.fire('ข้อมูลยังไม่พร้อม','กรุณาโหลดข้อมูลให้เรียบร้อยก่อนพิมพ์','warning');return;}
@@ -1486,7 +1465,7 @@ function renderGuide412(){const steps=guideSteps412[guideRole412],s=steps[guideI
 function moveGuide412(n){const next=guideIndex412+n;if(next>=guideSteps412[guideRole412].length){document.getElementById('guide412').close();return;}guideIndex412=Math.max(0,next);renderGuide412();}
 
 // V4.14: illustrated quick-start preview, isolated from application data.
-const guideColors414={user:'#6d28d9',admin:'#7c3aed',exec:'#059669'};
+const guideColors414={user:'#6d28d9',admin:'#7c3aed',exec:'#7c3aed'};
 const guideOriginalRender414=renderGuide412;
 renderGuide412=function(){
  guideOriginalRender414();
@@ -1524,3 +1503,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 function syncPlate419(){const p=document.getElementById('plateUsername419');if(p)p.textContent=document.getElementById('loginUsername').value.trim()||'USERNAME';}
 document.addEventListener('DOMContentLoaded',()=>{document.getElementById('loginUsername').addEventListener('input',syncPlate419);syncPlate419();});
+
+// V4.32 Executive mobile charts; data comes from existing selected-year state.
+function status432(c,total){const rows=[['ปกติ','normal','#059669'],['ชำรุด','damaged','#ea580c'],['ไม่พบ','lost','#dc2626'],['อื่นๆ','other','#64748b']];if(!total)return '<p class="text-slate-500">ยังไม่มีผลตรวจ</p>';return `<div class="ex-stack432">${rows.map(([l,k,color])=>`<span style="width:${pct428(c[k]||0,total)}%;background:${color}"></span>`).join('')}</div><div class="ex-legend432">${rows.filter(([l,k])=>k!=='other'||c[k]).map(([l,k,color])=>`<span style="color:${color}">${l} ${pct428(c[k]||0,total).toFixed(1)}%</span>`).join('')}</div>`;}
+function dept432(rows,metric,sort){const val=s=>metric==='value'?s.value:metric==='pending'?s.total-s.audited:pct428(s.audited,s.total);const max=metric==='progress'?100:Math.max(1,...rows.map(([,s])=>val(s)));return [...rows].sort((a,b)=>(sort==='asc'?1:-1)*(val(a[1])-val(b[1]))).map(([n,s])=>`<article class="exec-card428"><div class="exec-line428"><strong>${escape44(n)}</strong><strong class="text-violet-700">${metric==='value'?'฿'+money428(s.value):metric==='pending'?val(s)+' รายการ':val(s).toFixed(1)+'%'}</strong></div>${bar428(val(s),max,metric==='value'?'#be185d':'#7c3aed')}<div class="exec-line428 text-slate-500"><span>ตรวจแล้ว ${s.audited}/${s.total}</span><span>รอตรวจ ${s.total-s.audited}</span></div></article>`).join('')||'ไม่มีข้อมูล';}
+function value432(d){const colors=['#7c3aed','#db2777','#a78bfa','#c4b5fd','#f9a8d4'];let pos=0;const rows=[...d.depts].sort((a,b)=>b[1].value-a[1].value);const top=rows.slice(0,4);if(rows.length>4)top.push(['อื่นๆ รวม', {value:rows.slice(4).reduce((n,[,s])=>n+s.value,0)}]);const stops=top.map(([,s],i)=>{const start=pos;pos+=pct428(s.value,d.value);return `${colors[i]} ${start}% ${pos}%`;});return `<div class="ex-value432"><div class="ex-ring432" style="background:${d.value>0?'conic-gradient('+stops.join(',')+')':'#ede9fe'}"><div>มูลค่ารวม</div></div><div><strong>฿${money428(d.value)}</strong>${top.map(([n,s],i)=>`<div class="ex-value-row432"><span style="color:${colors[i]}">●</span> ${escape44(n)} <b>${pct428(s.value,d.value).toFixed(1)}%</b></div>`).join('')}</div></div>`;}
+function trend432(d){const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});const key=date=>{const p=Object.fromEntries(fmt.formatToParts(date).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;};const counts={};let invalid=0;for(const a of d.assets){const l=auditedMap[a.assetCode];if(!l)continue;const date=new Date(l.auditDate);if(!l.auditDate||!Number.isFinite(+date)){invalid++;continue;}const k=key(date);counts[k]=(counts[k]||0)+1;}const dates=Object.keys(counts).sort();if(!dates.length)return 'ไม่มีวันที่ตรวจที่อ่านได้';const end=new Date(dates[dates.length-1]+'T12:00:00+07:00');const days=Array.from({length:7},(_,i)=>key(new Date(+end-(6-i)*86400000)));const cumulative=document.getElementById('execTrendMode432').value==='cumulative';const vals=days.map(k=>cumulative?Object.entries(counts).reduce((n,[day,v])=>n+(day<=k?v:0),0):counts[k]||0);const max=Math.max(1,...vals);return `<div class="ex-trend432">${days.map((k,i)=>`<div><b>${vals[i]}</b><div class="ex-col432"><span style="height:${vals[i]/max*100}%"></span></div><small>${k.slice(8)}/${k.slice(5,7)}</small></div>`).join('')}</div><p class="text-xs text-slate-500">7 วันสิ้นสุดวันที่ตรวจล่าสุด • อิงผลล่าสุดต่อครุภัณฑ์ ไม่ใช่ประวัติการสแกนทั้งหมด${invalid?' • ไม่ทราบวันที่ '+invalid+' รายการ':''}</p>`;}
