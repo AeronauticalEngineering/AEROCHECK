@@ -455,6 +455,7 @@ function saveProfileChanges(e) {
 }
 
 function logout() {
+  document.body.classList.remove("inspect435");
   localStorage.removeItem('asset_user_session');
   currentUser = null;
   document.activeElement?.blur();
@@ -484,6 +485,7 @@ function switchScreen(screenName) {
   if (['admin','users','cycles','master'].includes(screenName) && currentUser?.role !== 'admin') return;
   if (activeScreen === 'scanner' && screenName !== 'scanner') stopScannerSilently();
   activeScreen = screenName;
+  document.body.classList.toggle("inspect435",screenName==="inspect");
 
   [
     'screen-home-user',
@@ -1112,6 +1114,9 @@ function openInspectScreen(code) {
   document.getElementById('formHolder').value = asset.holder || '';
   document.getElementById('formLocation').value = asset.location || '';
   document.getElementById('formNote').value = '';
+  document.getElementById('noteWrap435').hidden=true;
+  document.getElementById('noteToggle435').setAttribute('aria-expanded','false');
+  document.getElementById('auditForm').scrollTop=0;
   document.getElementById('formImage').value = '';
   document.getElementById('imagePreview').classList.add('hidden');
   compressedImageBase64 = '';
@@ -1522,3 +1527,5 @@ function trend432(d){const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/B
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+function toggleNote435(){const wrap=document.getElementById('noteWrap435');wrap.hidden=!wrap.hidden;document.getElementById('noteToggle435').setAttribute('aria-expanded',String(!wrap.hidden));if(!wrap.hidden)document.getElementById('formNote').focus();}
