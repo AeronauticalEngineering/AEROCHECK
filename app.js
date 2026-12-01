@@ -1116,6 +1116,7 @@ function openInspectScreen(code) {
   document.getElementById('formNote').value = '';
   document.getElementById('noteWrap435').hidden=true;
   document.getElementById('noteToggle435').setAttribute('aria-expanded','false');
+  renderNote436();
   document.getElementById('auditForm').scrollTop=0;
   document.getElementById('formImage').value = '';
   document.getElementById('imagePreview').classList.add('hidden');
@@ -1528,4 +1529,24 @@ function trend432(d){const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/B
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
-function toggleNote435(){const wrap=document.getElementById('noteWrap435');wrap.hidden=!wrap.hidden;document.getElementById('noteToggle435').setAttribute('aria-expanded',String(!wrap.hidden));if(!wrap.hidden)document.getElementById('formNote').focus();}
+// V4.36: note draft is separate from the existing audit payload.
+function renderNote436(){
+ const value=document.getElementById('formNote').value;
+ document.getElementById('notePreview436').textContent=value;
+ document.getElementById('noteWrap435').hidden=!value;
+ document.getElementById('noteToggle435').innerHTML=value?'<i class="bi bi-pencil-square"></i> แก้ไขหมายเหตุ':'<i class="bi bi-pencil-square"></i> หมายเหตุ +';
+}
+function resizeNote436(){const m=document.getElementById('noteModal436');if(!m||m.hidden)return;const v=window.visualViewport;m.style.setProperty('--note-height',(v?v.height:window.innerHeight)+'px');m.style.setProperty('--note-top',(v?v.offsetTop:0)+'px');}
+function toggleNote435(){
+ const m=document.getElementById('noteModal436'),d=document.getElementById('noteDraft436'),quick=document.getElementById('noteQuick436');
+ d.value=document.getElementById('formNote').value;
+ const status=document.getElementById('formStatus').value;
+ const options=status==='ชำรุด'?['รอซ่อมบำรุง','เปิดไม่ติด','อุปกรณ์ไม่ครบ','เสื่อมสภาพ','เสนอจำหน่าย']:status==='สูญหาย'?['ไม่พบ ณ จุดติดตั้ง','รอตรวจสอบผู้ถือครอง','รอตรวจสอบเพิ่มเติม']:status==='ใช้งานได้'?['ใช้งานได้ตามปกติ','สภาพดี','ป้าย QR ชำรุด']:['รอตรวจสอบเพิ่มเติม','ป้าย QR ชำรุด'];
+ quick.replaceChildren();options.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(!d.value.split('\n').includes(t))d.value+=(d.value?'\n':'')+t;};quick.appendChild(b);});
+ m.hidden=false;document.body.classList.add('noteOpen436');document.getElementById('appContainer').inert=true;document.getElementById('noteToggle435').setAttribute('aria-expanded','true');resizeNote436();
+ // Do not autofocus: quick notes can be selected without opening the keyboard.
+ m.querySelector('header button').focus({preventScroll:true});
+}
+function closeNote436(save){const m=document.getElementById('noteModal436');if(m.hidden)return;const d=document.getElementById('noteDraft436');if(save){document.getElementById('formNote').value=d.value.trim();renderNote436();}document.activeElement?.blur();m.hidden=true;document.body.classList.remove('noteOpen436');document.getElementById('appContainer').inert=false;const b=document.getElementById('noteToggle435');b.setAttribute('aria-expanded','false');b.focus({preventScroll:true});}
+window.addEventListener('resize',resizeNote436);if(window.visualViewport){window.visualViewport.addEventListener('resize',resizeNote436);window.visualViewport.addEventListener('scroll',resizeNote436);}
+document.addEventListener('keydown',e=>{const m=document.getElementById('noteModal436');if(!m||m.hidden)return;if(e.key==='Escape'){e.preventDefault();closeNote436(false);}if(e.key==='Tab'){const nodes=[...m.querySelectorAll('button,textarea')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
