@@ -1317,6 +1317,7 @@ async function openAdminModal(mode,index=null) {
   finally{masterOpening48=false;}
   if(currentUser!==actor)return;
   admEl('adminAssetForm').reset();
+  admEl('admDelete439').classList.toggle('hidden',mode!=='edit');
   fillMaster48('admMainCategory',master48.filter(r=>r.group==='Category'),a.mainCategory||'');
   fillMaster48('admBudget',master48.filter(r=>r.group==='Budget'),a.budget||'');
   fillMaster48('admLocation',master48.filter(r=>r.group==='Location'),a.location||'');
@@ -1330,9 +1331,9 @@ async function openAdminModal(mode,index=null) {
   showAssetImage(admEl('admImagePreview'), null, admEl('admImageLabel'), admEl('admImageLink'), a.imageUrl);
   showAdminDate();if(a.acquireDateError)admEl('admDateThai').textContent='วันที่เดิมไม่ถูกต้อง: '+a.acquireDateError;refreshAdminQR();admEl('adminModal').classList.replace('hidden','flex');
 }
-function closeAdminModal(){admEl('adminModal').classList.replace('flex','hidden');}
+function closeAdminModal(){if(deleteBusy439)return;admEl('adminModal').classList.replace('flex','hidden');}
 async function saveAdminAsset(e){
-  e.preventDefault();const btn=e.target.querySelector('button[type=submit]');if(btn.disabled)return;btn.disabled=true;
+  e.preventDefault();const btn=e.target.querySelector('button[type=submit]');if(btn.disabled||deleteBusy439)return;btn.disabled=true;
   try{
     const payload={action:'saveAsset',username:currentUser.username,pin:currentUser.pin};
     for(const [key,id] of Object.entries({mode:'admMode',rowIndex:'admRowIndex',id:'admId',originalCode:'admOriginalCode',assetCode:'admCode',acquireDate:'admAcquireDate',assetName:'admName',price:'admPrice',location:'admLocation',holder:'admHolder',status:'admStatus',note:'admNote',mainCategory:'admMainCategory',subCategory:'admSubCategory',budget:'admBudget'}))payload[key]=admEl(id).value.trim();
@@ -1568,3 +1569,19 @@ function renderInspectionPhoto437(code){
 function sync438(title,message){Swal.fire({title,html:'<div class="sync433-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></div><div role="status">'+escape44(message)+'</div><div class="sync433-track"><span></span></div><small>กรุณารอสักครู่...</small>',customClass:{popup:'sync433-popup',title:'sync433-title',htmlContainer:'sync433-html'},showConfirmButton:false,allowOutsideClick:false,allowEscapeKey:false});}
 function repaint438(){const active=allAssets.filter(a=>a.status!=='จำหน่าย');latestStats={total:active.length,audited:active.filter(a=>!!auditedMap[a.assetCode]).length};updateSummaryCards();renderDashboardFilter();if(activeScreen==='admin')renderAdminTable();if(activeScreen==='list')renderAssetListScreen();if(activeScreen==='history')renderHistoryScreen();if(activeScreen==='exec-analytics')renderExecAnalyticsScreen();}
 async function deleteCycleUI438(year){if(cycleBusy47||currentUser?.role!=='admin')return;cycleBusy47=true;try{const r=await Swal.fire({title:'ลบรอบตรวจปี '+year+'?',text:'ลบได้เฉพาะรอบที่ปิดและไม่มีประวัติการตรวจ',icon:'warning',showCancelButton:true,confirmButtonText:'ยืนยันการลบ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#dc2626'});if(!r.isConfirmed)return;sync438('กำลังลบรอบตรวจ','กำลังตรวจสอบประวัติและบันทึกข้อมูล');const before=document.getElementById('auditYear').value;const j=await adminApi('deleteCycle',{year});applyCycles438(j.data);renderCycles47();if(before!==document.getElementById('auditYear').value)await loadAuditStatus();Swal.close();cy47('cyNotice').textContent='ลบรอบตรวจเรียบร้อย';}catch(e){Swal.fire('ไม่สามารถลบรอบตรวจ',e.message,'error');}finally{cycleBusy47=false;}}
+
+let deleteBusy439=false;
+async function deleteAssetUI439(){
+ if(deleteBusy439||currentUser?.role!=='admin'||admEl('admMode').value!=='edit')return;
+ const btn=admEl('admDelete439'),save=admEl('adminAssetForm').querySelector('button[type=submit]');if(save.disabled)return;
+ const id=admEl('admId').value,originalCode=admEl('admOriginalCode').value;
+ const asset=allAssets.find(a=>String(a.id)===id&&String(a.assetCode)===originalCode);if(!asset)return;
+ deleteBusy439=true;btn.disabled=true;save.disabled=true;
+ try{const r=await Swal.fire({title:'ยืนยันการลบครุภัณฑ์',text:asset.assetName+' · '+originalCode+' — ลบได้เฉพาะรายการที่ไม่มีประวัติการตรวจทุกปี',icon:'warning',showCancelButton:true,confirmButtonText:'ยืนยันการลบ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#dc2626',focusCancel:true});if(!r.isConfirmed)return;
+ sync438('กำลังลบครุภัณฑ์','กำลังตรวจสอบประวัติและลบข้อมูล');
+ const j=await adminApi('deleteAsset',{id,originalCode});
+ allAssets=allAssets.filter(a=>!(String(a.id)===String(j.id)&&String(a.assetCode)===j.assetCode));
+ allAssets.forEach(a=>{if(a.rowIndex>j.rowIndex)a.rowIndex--;});qrSelected430.delete(j.assetCode);delete auditedMap[j.assetCode];
+ deleteBusy439=false;closeAdminModal();repaint438();Swal.fire('สำเร็จ',j.message,'success');
+ }catch(err){Swal.fire('ไม่สามารถลบได้',err.message||String(err),'error');}finally{deleteBusy439=false;btn.disabled=false;save.disabled=false;}
+}
